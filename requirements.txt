@@ -2,4 +2,5 @@ httpx
 feedparser
 beautifulsoup4
 pydantic
+scikit-learn
 pytest
