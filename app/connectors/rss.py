@@ -2,21 +2,16 @@ import calendar
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 import logging
-import time
 from typing import Any
 
 from bs4 import BeautifulSoup
 import feedparser
-import httpx
 
 from app.connectors.base import Connector
+from app.connectors.http import fetch_bytes
 from app.models import RawItem
 
 logger = logging.getLogger(__name__)
-
-_MAX_ATTEMPTS = 3
-_BACKOFF_SECONDS = 0.5
-_USER_AGENT = "AINewsDigestBot/0.1 (+https://github.com/ai-news-digest)"
 
 
 def _clean_html(raw_html: str) -> str:
@@ -67,34 +62,10 @@ class RSSConnector(Connector):
 
     def fetch(self) -> list[RawItem]:
         fetched_at = datetime.now(timezone.utc)
-        headers = {"User-Agent": _USER_AGENT}
-
-        for attempt in range(_MAX_ATTEMPTS):
-            try:
-                response = httpx.get(
-                    self.feed_url,
-                    headers=headers,
-                    timeout=10.0,
-                    follow_redirects=True,
-                )
-                response.raise_for_status()
-                return self.parse(response.content, fetched_at=fetched_at)
-            except httpx.TimeoutException as exc:
-                logger.warning("Timeout fetching %s (attempt %d): %s", self.feed_url, attempt + 1, exc)
-            except httpx.HTTPStatusError as exc:
-                status = exc.response.status_code
-                logger.warning("HTTP %d fetching %s (attempt %d)", status, self.feed_url, attempt + 1)
-                if status < 500:
-                    return []
-            except httpx.HTTPError as exc:
-                logger.warning("Request error fetching %s: %s", self.feed_url, exc)
-                return []
-
-            if attempt < _MAX_ATTEMPTS - 1:
-                time.sleep(_BACKOFF_SECONDS * (2**attempt))
-
-        logger.warning("All %d attempts failed for %s; returning empty list", _MAX_ATTEMPTS, self.feed_url)
-        return []
+        content = fetch_bytes(self.feed_url)
+        if content is None:
+            return []
+        return self.parse(content, fetched_at=fetched_at)
 
     def parse(self, content: bytes, fetched_at: datetime | None = None) -> list[RawItem]:
         # Capture fetch time once when invoked directly without fetch().

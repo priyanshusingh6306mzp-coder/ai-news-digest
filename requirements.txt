@@ -1,6 +1,7 @@
 httpx
 feedparser
 beautifulsoup4
+trafilatura
 pydantic
 scikit-learn
 pytest
