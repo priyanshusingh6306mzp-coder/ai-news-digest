@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Sample Tech News</title>
+    <link>https://example.com</link>
+    <description>Fixture RSS feed for unit tests</description>
+
+    <item>
+      <title>Acme AI Raises $20M Series A</title>
+      <link>https://example.com/news/acme-series-a</link>
+      <pubDate>Mon, 07 Dec 2026 10:00:00 GMT</pubDate>
+      <description>Acme AI announced a $20M Series A led by Benchmark.</description>
+    </item>
+
+    <item>
+      <title>Beta Labs Launches Open Weights Model</title>
+      <link>https://example.com/news/beta-labs-launch</link>
+      <pubDate>Mon, 07 Dec 2026 12:30:00 +0000</pubDate>
+      <description><![CDATA[
+        <p>Beta Labs released a new <strong>open-weights</strong> model today.</p>
+        <script>console.log("tracking_noise");</script>
+        <style>.hidden { display: none; }</style>
+        <p>Benchmarks show strong coding performance.</p>
+      ]]></description>
+    </item>
+
+    <item>
+      <title>Undated Startup Engineering Post</title>
+      <link>https://example.com/news/undated-post</link>
+      <description>An engineering deep dive published without a date tag.</description>
+    </item>
+
+    <item>
+      <title>Malformed Entry Without Link</title>
+      <pubDate>Mon, 07 Dec 2026 15:00:00 GMT</pubDate>
+      <description>This entry is missing its link element and must be skipped.</description>
+    </item>
+
+    <item>
+      <title>Gamma Robotics Is Hiring Founding Engineers</title>
+      <link>https://example.com/news/gamma-hiring?utm_source=newsletter&amp;utm_medium=email</link>
+      <pubDate>Tue, 08 Dec 2026 08:00:00 GMT</pubDate>
+      <description>Gamma Robotics opened five founding engineering roles.</description>
+    </item>
+  </channel>
+</rss>
