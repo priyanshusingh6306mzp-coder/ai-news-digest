@@ -4,4 +4,5 @@ beautifulsoup4
 trafilatura
 pydantic
 scikit-learn
+openai
 pytest

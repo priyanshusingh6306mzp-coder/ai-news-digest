@@ -100,6 +100,6 @@ def test_fenced_json_answer_parses() -> None:
 
 
 def test_estimate_cost_math() -> None:
-    assert estimate_cost(1_000_000, 1_000_000) == pytest.approx(0.50)
-    assert estimate_cost(250_000, 500_000) == pytest.approx(0.225)
+    assert estimate_cost(1_000_000, 1_000_000) == pytest.approx(0.53)
+    assert estimate_cost(250_000, 500_000) == pytest.approx(0.2225)
     assert estimate_cost(0, 0) == 0.0

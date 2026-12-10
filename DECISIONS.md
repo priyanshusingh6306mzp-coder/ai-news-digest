@@ -84,3 +84,7 @@ Status: Day 1 (ingestion + deduplication) complete. Day 2 and Day 3 entries are 
 - **D44:** Ranking = 2.0 per source + recency (3.0 at age zero, 48h half-life) + category weight, minus 1.5 if flagged. Multiple outlets covering a story is a stronger signal that it is real and important.
 - **D45:** Tuned prefilter from live dry-run data to 100 characters (title included) and 7 days (168h), skipping roundups before any LLM call. Result: 54 of 69 clusters kept (~61k input tokens, ~21.6k output tokens per run).
 - **D46:** Known gap: current sources do not include job postings, so the Startups Hiring section is expected to be mostly empty; render "No qualifying items this edition" and document this in the README.
+
+- **D47:** Implemented OpenAICompatClient (pp/llm/openai_compat.py) using the openai SDK against Groq (https://api.groq.com/openai/v1, openai/gpt-oss-20b), with MockLLM remaining the default for offline tests.
+- **D48:** Added a sliding-window TPM throttle (LLM_TPM_LIMIT=8000), 429 etry-after handling, and a per-run token cap (LLM_MAX_TOKENS_PER_RUN=100000) recorded in RunStats.budget_exhausted.
+- **D49:** Live 5-cluster smoke test validated zero retries/429s (TPM throttle paused 56.63s at 7709/8000), ~2,050 tokens/call (~.0024 for 5 calls), 2 irrelevant drops, 2 clean extractions (Puneet Kala, Oolka), and 1 verifier catch (Unacademy evidence not found in source).

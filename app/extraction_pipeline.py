@@ -3,6 +3,7 @@ import logging
 
 from pydantic import BaseModel
 
+from app.config import LLM_MAX_TOKENS_PER_RUN
 from app.llm.base import LLMClient
 from app.llm.extract import run_extraction
 from app.llm.prompts import SYSTEM_PROMPT, build_user_message
@@ -27,14 +28,20 @@ def extract_all(
     clusters: list[StoryCluster],
     client: LLMClient,
     now: datetime,
+    max_tokens_per_run: int | None = None,
 ) -> tuple[list[ExtractedStory], RunStats]:
     """Prefilter clusters, run LLM extraction + verification, and collect RunStats."""
+    budget = LLM_MAX_TOKENS_PER_RUN if max_tokens_per_run is None else max_tokens_per_run
     kept, dropped = prefilter(clusters, now=now)
     # clusters_prefiltered tracks the count dropped before LLM extraction.
     stats = RunStats(clusters=len(clusters), clusters_prefiltered=len(dropped))
     stories: list[ExtractedStory] = []
 
     for cluster in kept:
+        if budget is not None and (stats.llm_input_tokens + stats.llm_output_tokens) >= budget:
+            logger.warning("Token budget exhausted (%d >= %d); stopping extraction loop.", stats.llm_input_tokens + stats.llm_output_tokens, budget)
+            stats.budget_exhausted = True
+            break
         try:
             allowed_urls = list(dict.fromkeys(normalize_url(u) for u in cluster.source_urls))
             user_message = build_user_message(cluster)

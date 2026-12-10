@@ -45,3 +45,4 @@ class RunStats(BaseModel):
     extraction_failures: int = 0
     items_irrelevant: int = 0
     items_flagged: int = 0
+    budget_exhausted: bool = False
