@@ -1,16 +1,26 @@
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field, ValidationInfo, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validator, model_validator
 
 
 class _BaseStoryItem(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     source_urls: list[str] = Field(
         ..., min_length=1, description="Exact source URLs from the input cluster supporting this item.",
     )
-    evidence_span: str = Field(..., description="Short verbatim quote from the source text backing key facts.")
+    evidence_span: str = Field(
+        ..., min_length=15, description="Short verbatim quote (>=15 chars) from the source text backing key facts.",
+    )
     confidence: float = Field(..., ge=0.0, le=1.0, description="Model confidence in extraction accuracy from 0.0 to 1.0.")
     needs_review: bool = Field(default=False, description="True if facts are ambiguous or need human verification.")
     review_reasons: list[str] = Field(default_factory=list, description="Reasons why this item was flagged for review.")
+
+    @field_validator("evidence_span", mode="before")
+    @classmethod
+    def _strip_evidence_span(cls, value: object) -> object:
+        # Strip surrounding whitespace before Pydantic enforces min_length=15.
+        return value.strip() if isinstance(value, str) else value
 
     @field_validator("source_urls")
     @classmethod
@@ -63,6 +73,8 @@ StoryItem = Annotated[
 
 
 class ExtractionResult(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     relevant: bool = Field(..., description="True if the cluster belongs in one of the four digest sections.")
     reason: str = Field(..., description="Brief explanation for relevance or irrelevance.")
     item: StoryItem | None = Field(default=None, description="Structured story payload when relevant is True, else null.")

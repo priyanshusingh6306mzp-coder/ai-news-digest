@@ -8,8 +8,8 @@ from app.models import RawItem
 from app.pipeline import run_ingestion
 from app.processing.dedup import (
     SIMILARITY_THRESHOLD,
-    _extract_money,
     _item_text,
+    extract_money,
     pairwise_score_parts,
     pairwise_scores,
     title_similarity,
@@ -33,7 +33,7 @@ def _format_bonus(text_a: str, text_b: str, bonuses: dict[str, float]) -> str:
     amt, title_b = bonuses["amount"], bonuses["title"]
     amt_detail = ""
     if amt > 0:
-        m_a, m_b = _extract_money(text_a), _extract_money(text_b)
+        m_a, m_b = extract_money(text_a), extract_money(text_b)
         matched = sorted({f"{c1 or c2}{v1:,}" for c1, v1 in m_a for c2, v2 in m_b if v1 == v2 and (c1 == c2 or not c1 or not c2)})
         amt_detail = f" [{', '.join(matched)}]" if matched else ""
     return f"amount={amt:.2f}{amt_detail}, title={title_b:.2f}"

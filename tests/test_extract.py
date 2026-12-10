@@ -73,7 +73,7 @@ def test_two_invalid_answers_returns_none_without_raising() -> None:
             "company": "Oolka",
             "summary": "Raised $45M.",
             "source_urls": ["https://wrong.example/bad"],
-            "evidence_span": "Raised $45M",
+            "evidence_span": "Oolka raised $45M in Series B funding",
             "confidence": 0.9,
         },
     })

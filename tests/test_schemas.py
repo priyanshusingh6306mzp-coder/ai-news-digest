@@ -12,10 +12,11 @@ from app.schemas import (
 )
 
 URL = "https://example.com/story"
+EVIDENCE = "Acme raised $10M in a Series A round led by Sequoia"
 
 
 def _item(section: str, **fields: object) -> dict:
-    return {"section": section, "source_urls": [URL], "evidence_span": "quote", "confidence": 0.9, **fields}
+    return {"section": section, "source_urls": [URL], "evidence_span": EVIDENCE, "confidence": 0.9, **fields}
 
 
 @pytest.mark.parametrize(
@@ -46,7 +47,7 @@ def test_unknown_section_and_missing_source_urls_rejected() -> None:
             "section": "acquisitions",
             "company": "Acme",
             "source_urls": [URL],
-            "evidence_span": "Acme acquired Beta",
+            "evidence_span": EVIDENCE,
             "confidence": 0.9,
         },
     })
@@ -61,7 +62,7 @@ def test_unknown_section_and_missing_source_urls_rejected() -> None:
             "company": "Acme",
             "what_they_do": "Builds tools",
             "why_it_matters": "Fast growth",
-            "evidence_span": "Acme builds tools",
+            "evidence_span": EVIDENCE,
             "confidence": 0.8,
         },
     })
@@ -83,7 +84,7 @@ def test_relevant_and_item_consistency_enforced() -> None:
             "what_they_do": "Tools",
             "why_it_matters": "Growth",
             "source_urls": [URL],
-            "evidence_span": "Acme tools",
+            "evidence_span": EVIDENCE,
             "confidence": 0.7,
         },
     })
@@ -107,9 +108,24 @@ def test_source_url_outside_allowed_urls_rejected() -> None:
             "what_they_do": "Tools",
             "why_it_matters": "Growth",
             "source_urls": ["https://hallucinated.example/fake"],
-            "evidence_span": "Acme tools",
+            "evidence_span": EVIDENCE,
             "confidence": 0.8,
         },
     })
     with pytest.raises(ValidationError, match=r"https://hallucinated\.example/fake"):
         ExtractionResult.model_validate_json(payload, context={"allowed_urls": [URL]})
+
+
+def test_hardened_evidence_span_and_extra_forbid() -> None:
+    for bad_span in ["", "               ", "Acme", "  Acme  "]:
+        bad = json.dumps({"relevant": True, "reason": "ok", "item": _item("spotlight", company="Acme", what_they_do="Tools", why_it_matters="Growth", evidence_span=bad_span)})
+        with pytest.raises(ValidationError):
+            ExtractionResult.model_validate_json(bad)
+
+    extra_on_item = json.dumps({"relevant": True, "reason": "ok", "item": _item("spotlight", company="Acme", what_they_do="Tools", why_it_matters="Growth", surprise="x")})
+    with pytest.raises(ValidationError):
+        ExtractionResult.model_validate_json(extra_on_item)
+
+    extra_on_outer = json.dumps({"relevant": False, "reason": "Off-topic", "item": None, "extra": 1})
+    with pytest.raises(ValidationError):
+        ExtractionResult.model_validate_json(extra_on_outer)

@@ -55,7 +55,7 @@ def title_similarity(title_a: str, title_b: str) -> float:
 def _item_text(item: RawItem) -> str:
     return f"{item.title} {item.clean_text[:1000]}".strip()
 
-def _extract_money(text: str) -> set[tuple[str, int]]:
+def extract_money(text: str) -> set[tuple[str, int]]:
     mentions: set[tuple[str, int]] = set()
     for match in _MONEY_RE.finditer(text):
         if match.group(2) is not None:
@@ -66,13 +66,13 @@ def _extract_money(text: str) -> set[tuple[str, int]]:
         mentions.add((_CURRENCIES.get(raw_curr, raw_curr), int(round(amount))))
     return mentions
 
-def _shares_money(a: set[tuple[str, int]], b: set[tuple[str, int]]) -> bool:
+def shares_money(a: set[tuple[str, int]], b: set[tuple[str, int]]) -> bool:
     # Allow unprefixed amounts (e.g. "10 million") to match "$10M", but not "$" vs "₹".
     return any(v1 == v2 and (c1 == c2 or not c1 or not c2) for c1, v1 in a for c2, v2 in b)
 
 def _bonus_parts(base: float, title_sim: float, money_a: set[tuple[str, int]], money_b: set[tuple[str, int]]) -> dict[str, float]:
     return {
-        "amount": SIGNAL_BONUS if _shares_money(money_a, money_b) else 0.0,
+        "amount": SIGNAL_BONUS if shares_money(money_a, money_b) else 0.0,
         "title": TITLE_BONUS if (title_sim >= TITLE_SIM_MIN and base >= TITLE_BASE_MIN) else 0.0,
     }
 
@@ -88,7 +88,7 @@ def pairwise_score_parts(items: list[RawItem]) -> dict[tuple[int, int], tuple[fl
         sims = [[0.0] * len(items) for _ in items]
 
     roundups = [is_roundup(it) for it in items]
-    money_sets = [_extract_money(t) for t in texts]
+    money_sets = [extract_money(t) for t in texts]
     parts: dict[tuple[int, int], tuple[float, dict[str, float]]] = {}
     for i in range(len(items)):
         for j in range(i + 1, len(items)):
@@ -116,7 +116,7 @@ def pair_score(a: RawItem, b: RawItem, corpus: list[RawItem] | None = None) -> f
         base = float(cosine_similarity(mat[0:1], mat[1:2])[0][0])
     except ValueError:
         base = 0.0
-    bonuses = _bonus_parts(base, title_similarity(a.title, b.title), _extract_money(text_a), _extract_money(text_b))
+    bonuses = _bonus_parts(base, title_similarity(a.title, b.title), extract_money(text_a), extract_money(text_b))
     return min(1.0, base + sum(bonuses.values()))
 
 def cluster_items(items: list[RawItem], threshold: float = SIMILARITY_THRESHOLD) -> tuple[list[StoryCluster], RunStats]:
