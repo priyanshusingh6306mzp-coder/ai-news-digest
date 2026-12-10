@@ -41,6 +41,7 @@ Status: Day 1 (ingestion + deduplication) complete. Day 2 and Day 3 entries are 
 - **D25:** Date-only metadata (such as YC blog dates) is normalized to midnight UTC (00:00:00+00:00) so all published_at values stay comparable across connectors.
 - **D30:** Titles are whitespace-normalized in both connectors (found on live data: a YourStory title contained a newline).
 
+
 ### Ingestion run (Module 2c)
 - **D31:** Each connector runs inside try/except; a failing connector is logged and skipped. Each source is capped at 25 items (newest first, None dates last) before clustering.
 - **D26:** Tuning must use batch scores. pair_score on two items alone printed 0.5282 for a pair that clustering had merged, because IDF depends on the corpus. pairwise_scores is now the single scoring path for both clustering and tuning, and data/snapshot.json makes tuning reproducible on the same data.
@@ -54,6 +55,9 @@ Status: Day 1 (ingestion + deduplication) complete. Day 2 and Day 3 entries are 
 - **D34 (Day 2):** Ranking score = source count + recency decay + category weight; formula written in the README.
 - **D35 (optional):** 48-hour merge window: do not merge stories published more than 48 hours apart; missing dates do not block a merge.
 - **D36 (Day 3):** GitHub Actions workflow running pytest with no API keys.
+
+ **D40:** 
+   "Grounding is plain code that only flags, never edits: source URLs in the cluster, evidence quote in the text, amount matches a normalized amount in the text, names appear in the text. Known limit: it checks that the quote exists, not that the quote supports the claim."
 
 ## Evidence from live data (Day 1)
 - Run 1 (3 sources, 53 items): 52 clusters; the only merge was a false one (two different IPO updates). Cause: generic shared words plus a constant entity bonus.

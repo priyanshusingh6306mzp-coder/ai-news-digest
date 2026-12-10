@@ -41,12 +41,16 @@ def verify_item(item: StoryItem, cluster: StoryCluster) -> StoryItem:
     if _normalize_text(item.evidence_span) not in norm_cluster:
         new_reasons.append("evidence not found in source")
 
-    if isinstance(item, FundraisingItem) and item.amount:
-        item_amounts = extract_money(item.amount)
-        if not item_amounts:
-            new_reasons.append("amount unparseable")
-        elif not shares_money(item_amounts, extract_money(cluster_text)):
-            new_reasons.append("amount not found in source")
+    if isinstance(item, FundraisingItem):
+        if item.amount:
+            item_amounts = extract_money(item.amount)
+            if not item_amounts:
+                new_reasons.append("amount unparseable")
+            elif not shares_money(item_amounts, extract_money(cluster_text)):
+                new_reasons.append("amount not found in source")
+        for investor in item.investors:
+            if not _name_in_text(investor, norm_cluster):
+                new_reasons.append(f"investor not found: {investor}")
 
     if isinstance(item, TalentMoveItem):
         if not _name_in_text(item.person, norm_cluster):
