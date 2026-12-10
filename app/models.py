@@ -35,6 +35,11 @@ class RunStats(BaseModel):
     items_fetched: int = 0
     clusters: int = 0
     duplicates_merged: int = 0
+    llm_calls: int = 0
+    llm_retries: int = 0
     llm_input_tokens: int = 0
     llm_output_tokens: int = 0
+    llm_latency_seconds: float = 0.0
     estimated_cost_usd: float = 0.0
+    items_irrelevant: int = 0
+    items_flagged: int = 0
