@@ -81,3 +81,6 @@ Status: Day 1 (ingestion + deduplication) complete. Day 2 and Day 3 entries are 
 - How will the grounding check work, and what will it miss?
 - What happens when a source is down or the LLM returns invalid JSON?
 - What would you improve with more time?
+- **D44:** Ranking = 2.0 per source + recency (3.0 at age zero, 48h half-life) + category weight, minus 1.5 if flagged. Multiple outlets covering a story is a stronger signal that it is real and important.
+- **D45:** Tuned prefilter from live dry-run data to 100 characters (title included) and 7 days (168h), skipping roundups before any LLM call. Result: 54 of 69 clusters kept (~61k input tokens, ~21.6k output tokens per run).
+- **D46:** Known gap: current sources do not include job postings, so the Startups Hiring section is expected to be mostly empty; render "No qualifying items this edition" and document this in the README.
