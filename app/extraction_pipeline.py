@@ -31,7 +31,7 @@ def extract_all(
     """Prefilter clusters, run LLM extraction + verification, and collect RunStats."""
     kept, dropped = prefilter(clusters, now=now)
     # clusters_prefiltered tracks the count dropped before LLM extraction.
-    stats = RunStats(clusters=len(clusters), clusters_prefiltered=dropped)
+    stats = RunStats(clusters=len(clusters), clusters_prefiltered=len(dropped))
     stories: list[ExtractedStory] = []
 
     for cluster in kept:
