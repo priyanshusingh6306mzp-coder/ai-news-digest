@@ -20,6 +20,7 @@ class ExtractedStory(BaseModel):
     item: StoryItem
     published_at: UTCDatetime | None = None
     source_count: int
+    score: float = 0.0
 
 
 def extract_all(
