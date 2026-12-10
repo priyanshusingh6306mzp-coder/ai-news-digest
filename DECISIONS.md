@@ -62,7 +62,8 @@ Status: Day 1 (ingestion + deduplication) complete. Day 2 and Day 3 entries are 
 - 40 tests pass, including real-pair regression tests built from saved snapshot data.
 
 ## Known limitations
-- Constants were tuned on 4 true duplicates from one day of data. Small sample, so possible overfitting. "Re-run after a small feed refresh (73 items, same sources): same 4 merges, scores shifted by under 0.002, no new false merges. A full re-check on a different day is still pending."
+-- Constants were tuned on 4 true duplicates from one day of data. Small sample, so possible overfitting. Re-run after a small feed refresh (73 items, same sources, no constants changed): same 4 merges, scores shifted by under 0.002, no new false merges, and the Swiggy merge is still the thinnest margin (0.5687 vs 0.55). A full re-check on a different day is still pending.
+
 - The Swiggy merge sits only 0.018 above the threshold.
 - The amount bonus matches amounts anywhere in the text, so two unrelated articles that both mention a round figure could get +0.15. Possible fix: match amounts only in the title or first paragraph.
 - The semicolon and "daily" roundup rule also catches some normal headlines (see D27). The Swara vs PhonePe regression test passes because of this guard, not because of the scoring.
