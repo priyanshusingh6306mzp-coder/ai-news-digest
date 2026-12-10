@@ -10,6 +10,9 @@ from app.processing.urls import normalize_url
 
 SIMILARITY_THRESHOLD = 0.55
 SIGNAL_BONUS = 0.15
+TITLE_SIM_MIN = 0.30
+TITLE_BASE_MIN = 0.30
+TITLE_BONUS = 0.25
 
 _MONEY_RE = re.compile(
     r"(?i)(?:([$€£₹]|rs\.?|inr|usd)\s*)?(\d+(?:,\d{3})*(?:\.\d+)?)\s*"
@@ -22,9 +25,7 @@ _SCALE = {
     "lakh": 100_000, "lakhs": 100_000, "cr": 10_000_000, "crore": 10_000_000, "crores": 10_000_000,
 }
 _CURRENCIES = {"rs": "₹", "rs.": "₹", "inr": "₹", "usd": "$"}
-_ENTITY_RE = re.compile(r"\b[A-Z][a-zA-Z0-9]+\b")
 _ROUNDUP_MARKERS = ("roundup", "round-up", "daily", "weekly", "newsletter", "& more", "news and updates", "top stories", ";")
-
 
 class _UnionFind:
     def __init__(self, size: int) -> None:
@@ -38,19 +39,21 @@ class _UnionFind:
 
     def union(self, a: int, b: int) -> None:
         ra, rb = self.find(a), self.find(b)
-        if ra != rb:
-            self.parent[rb] = ra
-
+        self.parent[rb] = ra
 
 def is_roundup(item: RawItem) -> bool:
-    """Flag multi-topic digest/roundup headlines by substring match (can over-flag e.g. 'Daily active users')."""
+    """Flag multi-topic digest/roundup headlines by substring match (can over-flag e.g. 'Daily active users' or ';')."""
     lowered = item.title.lower()
     return any(marker in lowered for marker in _ROUNDUP_MARKERS)
 
+def title_similarity(title_a: str, title_b: str) -> float:
+    """Jaccard similarity of lowercase title words after removing English stop words."""
+    tok_a = {w for w in re.findall(r"[a-z0-9]{2,}", title_a.lower()) if w not in ENGLISH_STOP_WORDS}
+    tok_b = {w for w in re.findall(r"[a-z0-9]{2,}", title_b.lower()) if w not in ENGLISH_STOP_WORDS}
+    return len(tok_a & tok_b) / len(tok_a | tok_b) if (tok_a and tok_b) else 0.0
 
 def _item_text(item: RawItem) -> str:
     return f"{item.title} {item.clean_text[:1000]}".strip()
-
 
 def _extract_money(text: str) -> set[tuple[str, int]]:
     mentions: set[tuple[str, int]] = set()
@@ -67,16 +70,15 @@ def _shares_money(a: set[tuple[str, int]], b: set[tuple[str, int]]) -> bool:
     # Allow unprefixed amounts (e.g. "10 million") to match "$10M", but not "$" vs "₹".
     return any(v1 == v2 and (c1 == c2 or not c1 or not c2) for c1, v1 in a for c2, v2 in b)
 
-def _extract_entities(text: str) -> set[str]:
-    return {w for w in _ENTITY_RE.findall(text) if w.lower() not in ENGLISH_STOP_WORDS}
+def _bonus_parts(base: float, title_sim: float, money_a: set[tuple[str, int]], money_b: set[tuple[str, int]]) -> dict[str, float]:
+    return {
+        "amount": SIGNAL_BONUS if _shares_money(money_a, money_b) else 0.0,
+        "title": TITLE_BONUS if (title_sim >= TITLE_SIM_MIN and base >= TITLE_BASE_MIN) else 0.0,
+    }
 
 
-def _pair_bonus(money_a: set[tuple[str, int]], money_b: set[tuple[str, int]], ent_a: set[str], ent_b: set[str]) -> float:
-    return SIGNAL_BONUS if (_shares_money(money_a, money_b) or len(ent_a & ent_b) >= 2) else 0.0
-
-
-def pairwise_score_parts(items: list[RawItem]) -> dict[tuple[int, int], tuple[float, float]]:
-    """Return {(i, j): (base_tfidf, bonus)} across the full batch for all i < j."""
+def pairwise_score_parts(items: list[RawItem]) -> dict[tuple[int, int], tuple[float, dict[str, float]]]:
+    """Return {(i, j): (base_tfidf, {'amount': ..., 'title': ...})} across the full batch."""
     if len(items) < 2:
         return {}
     texts = [_item_text(it) for it in items]
@@ -86,20 +88,21 @@ def pairwise_score_parts(items: list[RawItem]) -> dict[tuple[int, int], tuple[fl
         sims = [[0.0] * len(items) for _ in items]
 
     roundups = [is_roundup(it) for it in items]
-    money_sets, entity_sets = [_extract_money(t) for t in texts], [_extract_entities(t) for t in texts]
-    parts: dict[tuple[int, int], tuple[float, float]] = {}
+    money_sets = [_extract_money(t) for t in texts]
+    parts: dict[tuple[int, int], tuple[float, dict[str, float]]] = {}
     for i in range(len(items)):
         for j in range(i + 1, len(items)):
-            parts[(i, j)] = (0.0, 0.0) if (roundups[i] or roundups[j]) else (
-                float(sims[i][j]), _pair_bonus(money_sets[i], money_sets[j], entity_sets[i], entity_sets[j])
-            )
+            if roundups[i] or roundups[j]:
+                parts[(i, j)] = (0.0, {"amount": 0.0, "title": 0.0})
+            else:
+                base = float(sims[i][j])
+                parts[(i, j)] = (base, _bonus_parts(base, title_similarity(items[i].title, items[j].title), money_sets[i], money_sets[j]))
     return parts
 
 
 def pairwise_scores(items: list[RawItem]) -> dict[tuple[int, int], float]:
     """Compute capped batch similarity scores for all item index pairs (i < j)."""
-    return {pair: min(1.0, base + bonus) for pair, (base, bonus) in pairwise_score_parts(items).items()}
-
+    return {pair: min(1.0, base + sum(bonuses.values())) for pair, (base, bonuses) in pairwise_score_parts(items).items()}
 
 def pair_score(a: RawItem, b: RawItem, corpus: list[RawItem] | None = None) -> float:
     """Score two items using either the full corpus TF-IDF fit or a 2-item fit."""
@@ -113,9 +116,8 @@ def pair_score(a: RawItem, b: RawItem, corpus: list[RawItem] | None = None) -> f
         base = float(cosine_similarity(mat[0:1], mat[1:2])[0][0])
     except ValueError:
         base = 0.0
-    bonus = _pair_bonus(_extract_money(text_a), _extract_money(text_b), _extract_entities(text_a), _extract_entities(text_b))
-    return min(1.0, base + bonus)
-
+    bonuses = _bonus_parts(base, title_similarity(a.title, b.title), _extract_money(text_a), _extract_money(text_b))
+    return min(1.0, base + sum(bonuses.values()))
 
 def cluster_items(items: list[RawItem], threshold: float = SIMILARITY_THRESHOLD) -> tuple[list[StoryCluster], RunStats]:
     """Merge URL duplicates and cluster related stories via batch pairwise_scores."""
@@ -129,20 +131,19 @@ def cluster_items(items: list[RawItem], threshold: float = SIMILARITY_THRESHOLD)
     for (i, j), score in pairwise_scores(items).items():
         if score >= threshold:
             uf.union(i, j)
-
     components: dict[int, list[RawItem]] = defaultdict(list)
     for idx, item in enumerate(items):
         components[uf.find(idx)].append(item)
-
-    clusters: list[StoryCluster] = []
-    for members in components.values():
-        primary = max(members, key=lambda it: (len(it.clean_text), it.title, it.url))
-        clusters.append(StoryCluster(
-            cluster_id=hashlib.sha1(normalize_url(primary.url).encode("utf-8")).hexdigest()[:10],
-            primary_item=primary, items=members,
+    clusters = [
+        StoryCluster(
+            cluster_id=hashlib.sha1(normalize_url(p.url).encode("utf-8")).hexdigest()[:10],
+            primary_item=p, items=members,
             source_urls=list(dict.fromkeys(normalize_url(it.url) for it in members)),
             published_at=min((it.published_at for it in members if it.published_at is not None), default=None),
-        ))
+        )
+        for members in components.values()
+        for p in [max(members, key=lambda it: (len(it.clean_text), it.title, it.url))]
+    ]
 
     clusters.sort(key=lambda c: (c.published_at is None, -c.published_at.timestamp() if c.published_at else 0.0, c.cluster_id))
     return clusters, RunStats(items_fetched=len(items), clusters=len(clusters), duplicates_merged=len(items) - len(clusters))

@@ -318,7 +318,9 @@ def test_roundup_guard_prevents_merging_real_roundup_titles() -> None:
 
 
 def test_roundup_substring_limitation_flags_daily_active_users() -> None:
-    # Substring matching on "daily" intentionally flags even non-roundup headlines;
+    # Substring matching on "daily" or ";" intentionally flags even non-roundup headlines;
     # acceptable trade-off for now, noted here as a known limitation.
-    normal = _make_item("Daily active users double at Acme", "https://example.com/acme-dau", "Growth update.")
-    assert is_roundup(normal) is True
+    normal_daily = _make_item("Daily active users double at Acme", "https://example.com/acme-dau", "Growth update.")
+    normal_semicolon = _make_item("Acme launches SDK; enterprise tier follows", "https://example.com/acme-sdk", "Release.")
+    assert is_roundup(normal_daily) is True
+    assert is_roundup(normal_semicolon) is True

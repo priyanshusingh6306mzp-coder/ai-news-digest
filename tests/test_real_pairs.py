@@ -39,19 +39,17 @@ def _cluster_for(key_a: str, key_b: str) -> int:
     ("oolka_inc42", "oolka_ys"),
     ("curium_inc42", "curium_ys"),
     ("phonepe_inc42", "phonepe_ys"),
+    ("swiggy_inc42", "swiggy_ys"),
 ])
 def test_real_positive_pairs_merge(key_a: str, key_b: str) -> None:
     assert _cluster_for(key_a, key_b) == 1
 
 
-@pytest.mark.xfail(strict=False, reason="needs title-similarity signal")
-def test_real_swiggy_instamart_pair_merges() -> None:
-    assert _cluster_for("swiggy_inc42", "swiggy_ys") == 1
-
-
 @pytest.mark.parametrize("key_a,key_b", [
     ("swara_ys", "phonepe_ys"),
     ("accel_inc42", "elevation_inc42"),
+    ("spicejet_ys", "swiggy_ys"),
+    ("yc_10x_andrew", "yc_10x_david"),
 ])
 def test_real_negative_pairs_stay_separate(key_a: str, key_b: str) -> None:
     assert _cluster_for(key_a, key_b) == 2
