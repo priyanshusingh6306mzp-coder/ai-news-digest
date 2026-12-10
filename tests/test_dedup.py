@@ -5,7 +5,7 @@ import pytest
 
 from app.models import RawItem
 from app.processing import dedup
-from app.processing.dedup import SIMILARITY_THRESHOLD, cluster_items, pair_score
+from app.processing.dedup import SIMILARITY_THRESHOLD, cluster_items, pair_score, pairwise_scores
 
 FETCHED = datetime(2026, 12, 9, 12, 0, tzinfo=timezone.utc)
 
@@ -233,3 +233,55 @@ def test_same_normalized_url_keeps_earliest_published_at() -> None:
     clusters, _ = cluster_items([a, b])
     assert len(clusters) == 1
     assert clusters[0].published_at == earlier
+
+
+def test_batch_pairwise_scores_matches_clustering_and_corpus_pair_score() -> None:
+    items = [
+        _make_item(
+            "Acme Robotics raises $10M Series A",
+            "https://a.example/acme",
+            "Acme Robotics closed a $10M Series A funding round led by Sequoia Capital.",
+        ),
+        _make_item(
+            "Sequoia backs Acme Robotics with 10 million investment",
+            "https://b.example/acme-2",
+            "Warehouse robotics startup Acme Robotics secured 10 million in Series A capital from Sequoia Capital.",
+        ),
+        _make_item(
+            "Zeta Cloud acquires OpsDB for $45M",
+            "https://c.example/zeta",
+            "Zeta Cloud acquired OpsDB for $45M to expand database observability tooling.",
+        ),
+        _make_item(
+            "OpsDB bought by Zeta Cloud in 45 million deal",
+            "https://d.example/zeta-2",
+            "Database observability vendor OpsDB was acquired by Zeta Cloud for 45 million.",
+        ),
+        _make_item(
+            "SolarGrid expands battery plants in Texas",
+            "https://e.example/solar",
+            "SolarGrid announced two utility-scale lithium battery plants in west Texas.",
+        ),
+        _make_item(
+            "MedBio starts Phase 2 clinical trials",
+            "https://f.example/medbio",
+            "MedBio enrolled patients for a Phase 2 oncology drug study in Boston.",
+        ),
+    ]
+
+    scores = pairwise_scores(items)
+    clusters, _ = cluster_items(items)
+    assert len(clusters) == 4
+
+    index_by_url = {it.url: idx for idx, it in enumerate(items)}
+    for cluster in clusters:
+        if len(cluster.items) >= 2:
+            for a_idx in range(len(cluster.items)):
+                for b_idx in range(a_idx + 1, len(cluster.items)):
+                    i = index_by_url[cluster.items[a_idx].url]
+                    j = index_by_url[cluster.items[b_idx].url]
+                    pair = (min(i, j), max(i, j))
+                    assert scores[pair] >= SIMILARITY_THRESHOLD
+
+    for (i, j), batch_score in scores.items():
+        assert pair_score(items[i], items[j], corpus=items) == pytest.approx(batch_score)
