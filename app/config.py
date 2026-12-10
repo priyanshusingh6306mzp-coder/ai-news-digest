@@ -22,6 +22,7 @@ _load_dotenv()
 MAX_ITEMS_PER_SOURCE = 25
 PREFILTER_MAX_AGE_HOURS = 168
 PREFILTER_MIN_CHARS = 100
+DB_PATH = Path(os.getenv("DB_PATH", "data/digest.db"))
 
 LLM_PROVIDER = os.getenv("LLM_PROVIDER", "groq")
 LLM_BASE_URL = os.getenv("LLM_BASE_URL", "https://api.groq.com/openai/v1")

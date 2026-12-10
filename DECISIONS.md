@@ -88,3 +88,5 @@ Status: Day 1 (ingestion + deduplication) complete. Day 2 and Day 3 entries are 
 - **D47:** Implemented OpenAICompatClient (pp/llm/openai_compat.py) using the openai SDK against Groq (https://api.groq.com/openai/v1, openai/gpt-oss-20b), with MockLLM remaining the default for offline tests.
 - **D48:** Added a sliding-window TPM throttle (LLM_TPM_LIMIT=8000), 429 etry-after handling, and a per-run token cap (LLM_MAX_TOKENS_PER_RUN=100000) recorded in RunStats.budget_exhausted.
 - **D49:** Live 5-cluster smoke test validated zero retries/429s (TPM throttle paused 56.63s at 7709/8000), ~2,050 tokens/call (~.0024 for 5 calls), 2 irrelevant drops, 2 clean extractions (Puneet Kala, Oolka), and 1 verifier catch (Unacademy evidence not found in source).
+
+- **D50:** Implemented SQLite persistence (pp/storage/db.py, DigestStore) using stdlib sqlite3 with PRAGMA foreign_keys = ON, contextlib.closing(...) (zero ResourceWarning on Python 3.14), atomic uns + digest_items tables, idempotent upserts (UNIQUE(run_id, cluster_id)), and status="partial" when udget_exhausted=True.
