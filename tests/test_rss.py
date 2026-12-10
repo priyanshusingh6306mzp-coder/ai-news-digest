@@ -53,3 +53,13 @@ def test_utm_params_not_stripped_in_connector(parsed_items: list[RawItem]) -> No
     utm_item = parsed_items[3]
     # Connector must preserve raw URLs; tracking param stripping happens in dedup.
     assert utm_item.url == "https://example.com/news/gamma-hiring?utm_source=newsletter&utm_medium=email"
+
+
+def test_title_whitespace_and_newlines_collapsed() -> None:
+    xml = b"""<?xml version="1.0"?><rss version="2.0"><channel><item>
+      <title>Razorpay gets leaner ahead of IPO;\n  AI   a key differentiator</title>
+      <link>https://example.com/post</link><description>Body text.</description>
+    </item></channel></rss>"""
+    items = RSSConnector("Test", "https://example.com/rss").parse(xml)
+    assert len(items) == 1
+    assert items[0].title == "Razorpay gets leaner ahead of IPO; AI a key differentiator"

@@ -137,3 +137,11 @@ def test_http_fetch_bytes_retry_and_no_retry_rules(monkeypatch: pytest.MonkeyPat
     monkeypatch.setattr(http_mod.httpx, "get", fake_connect_error)
     assert http_mod.fetch_bytes("https://example.com/feed") is None
     assert calls["connect"] == 1
+
+
+def test_parse_article_collapses_title_whitespace() -> None:
+    body = " ".join(["Startup engineering paragraph with detailed infrastructure notes."] * 6)
+    html = f"<html><head><title>First   Line\n  Second   Line</title></head><body><article><p>{body}</p></article></body></html>"
+    item = parse_article(html, "https://example.com/p", "Test", datetime(2026, 12, 9, 12, 0, tzinfo=timezone.utc))
+    assert item is not None
+    assert item.title == "First Line Second Line"

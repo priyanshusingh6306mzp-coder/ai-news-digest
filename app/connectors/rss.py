@@ -75,7 +75,7 @@ class RSSConnector(Connector):
 
         for idx, entry in enumerate(feed.entries):
             try:
-                title = str(entry.get("title") or "").strip()
+                title = " ".join(str(entry.get("title") or "").split())
                 url = str(entry.get("link") or "").strip()
                 if not title or not url:
                     raise ValueError("missing required title or link")

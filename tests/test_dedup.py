@@ -5,7 +5,7 @@ import pytest
 
 from app.models import RawItem
 from app.processing import dedup
-from app.processing.dedup import SIMILARITY_THRESHOLD, cluster_items, pair_score, pairwise_scores
+from app.processing.dedup import SIMILARITY_THRESHOLD, cluster_items, is_roundup, pair_score, pairwise_scores
 
 FETCHED = datetime(2026, 12, 9, 12, 0, tzinfo=timezone.utc)
 
@@ -285,3 +285,40 @@ def test_batch_pairwise_scores_matches_clustering_and_corpus_pair_score() -> Non
 
     for (i, j), batch_score in scores.items():
         assert pair_score(items[i], items[j], corpus=items) == pytest.approx(batch_score)
+
+
+def test_roundup_guard_prevents_merging_real_roundup_titles() -> None:
+    roundup_1 = _make_item(
+        "Startup news and updates: Daily roundup (December 9, 2026)",
+        "https://ys.example/roundup-1",
+        "Pratilipi built for India's evolving storytelling landscape and raised capital.",
+    )
+    pratilipi = _make_item(
+        "How Pratilipi built for India's evolving storytelling landscape",
+        "https://ys.example/pratilipi",
+        "Pratilipi built for India's evolving storytelling landscape and raised capital.",
+    )
+    roundup_2 = _make_item(
+        "Razorpay gets leaner ahead of IPO; AI a key differentiator for SMB hiring: LinkedIn",
+        "https://ys.example/roundup-2",
+        "Ahead of IPO, PhonePe posts maiden profit of Rs 201 Cr in H1 FY27.",
+    )
+    phonepe = _make_item(
+        "Ahead of IPO, PhonePe posts maiden profit of Rs 201 Cr",
+        "https://ys.example/phonepe",
+        "Ahead of IPO, PhonePe posts maiden profit of Rs 201 Cr in H1 FY27.",
+    )
+
+    assert pairwise_scores([roundup_1, pratilipi])[(0, 1)] == 0.0
+    assert pairwise_scores([roundup_2, phonepe])[(0, 1)] == 0.0
+    clusters_a, _ = cluster_items([roundup_1, pratilipi])
+    clusters_b, _ = cluster_items([roundup_2, phonepe])
+    assert len(clusters_a) == 2
+    assert len(clusters_b) == 2
+
+
+def test_roundup_substring_limitation_flags_daily_active_users() -> None:
+    # Substring matching on "daily" intentionally flags even non-roundup headlines;
+    # acceptable trade-off for now, noted here as a known limitation.
+    normal = _make_item("Daily active users double at Acme", "https://example.com/acme-dau", "Growth update.")
+    assert is_roundup(normal) is True

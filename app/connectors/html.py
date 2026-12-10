@@ -90,9 +90,8 @@ def parse_article(html: str, url: str, source_name: str, fetched_at: datetime) -
         return None
 
     meta = trafilatura.extract_metadata(html)
-    title = meta.title.strip() if meta and meta.title else ""
-    if not title:
-        title = _extract_title_tag(html) or url
+    raw_title = meta.title if meta and meta.title else _extract_title_tag(html)
+    title = " ".join(raw_title.split()) or url
     published_at = _parse_meta_date(meta.date if meta else None)
 
     return RawItem(
