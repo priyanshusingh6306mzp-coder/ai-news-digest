@@ -5,4 +5,7 @@ trafilatura
 pydantic
 scikit-learn
 openai
+fastapi
+uvicorn
+jinja2
 pytest

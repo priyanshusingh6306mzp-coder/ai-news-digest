@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI News Digest</title>
+  <style>
+    :root {
+      --bg: #0b0e14; --surface: #131822; --border: #202938;
+      --text: #e6edf3; --muted: #8b949e; --accent: #58a6ff; --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 24px 16px 48px; background: var(--bg); color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; line-height: 1.5;
+    }
+    main { max-width: 760px; margin: 0 auto; }
+    h1 { font-size: 1.5rem; margin: 0 0 8px; letter-spacing: -0.02em; }
+    h2 { font-size: 1.05rem; margin: 28px 0 12px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.05em; }
+    .stats {
+      display: flex; flex-wrap: wrap; gap: 10px 16px; padding: 10px 14px; margin-bottom: 24px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 8px; font-size: 0.82rem; color: var(--muted);
+    }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+    .status { background: #163022; color: #3fb950; }
+    .status.partial { background: #332611; color: var(--warn); }
+    .warn { background: #332611; color: var(--warn); margin-top: 8px; }
+    .card {
+      padding: 14px 16px; margin-bottom: 12px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 8px;
+    }
+    .card-title { font-weight: 600; font-size: 1rem; margin: 0 0 6px; }
+    .meta { font-size: 0.85rem; color: var(--muted); margin: 4px 0; }
+    .links { margin-top: 8px; font-size: 0.82rem; }
+    .links a { color: var(--accent); text-decoration: none; margin-right: 12px; word-break: break-all; }
+    .empty { color: var(--muted); font-size: 0.9rem; font-style: italic; padding: 8px 0; }
+    code { background: #1b2230; padding: 2px 6px; border-radius: 4px; font-size: 0.85em; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>AI News Digest</h1>
+    {% if not edition %}
+      <div class="card">
+        <p class="card-title">No digest edition yet</p>
+        <p class="meta">Run <code>python -m app.pipeline.run</code> or send <code>POST /api/runs</code> to generate your first edition.</p>
+      </div>
+    {% else %}
+      <div class="stats">
+        <span class="badge status {{ 'partial' if edition.status == 'partial' else '' }}">{{ edition.status }}</span>
+        <span>Edition: {{ edition.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</span>
+        <span>Kept: {{ edition.stats.clusters - edition.stats.clusters_prefiltered }}</span>
+        <span>Calls: {{ edition.stats.llm_calls }}</span>
+        <span>Flagged: {{ edition.stats.items_flagged }}</span>
+        <span>Cost: ${{ '%.4f'|format(edition.stats.estimated_cost_usd) }}</span>
+      </div>
+      {% for key, label in sections %}
+        <h2>{{ label }}</h2>
+        {% set bucket = edition['items'].get(key, []) %}
+        {% if not bucket %}
+          <p class="empty">No qualifying items this edition</p>
+        {% else %}
+          {% for item in bucket %}
+            <article class="card">
+              <p class="card-title">
+                {% if key == 'talent_move' %}{{ item.person }} — {{ item.new_role }}{% else %}{{ item.company }}{% endif %}
+                {% if key == 'fundraising' and item.amount %} · {{ item.amount }}{% endif %}
+                {% if key == 'fundraising' and item.round %} ({{ item.round }}){% endif %}
+              </p>
+              {% if key == 'fundraising' %}
+                <p>{{ item.summary }}</p>
+                {% if item.investors %}<p class="meta">Investors: {{ item.investors | join(', ') }}</p>{% endif %}
+              {% elif key == 'talent_move' %}
+                <p>{{ item.summary }}</p>
+                {% if item.previous_role %}<p class="meta">Previously: {{ item.previous_role }}</p>{% endif %}
+              {% elif key == 'hiring' %}
+                {% if item.stage %}<p class="meta">Stage: {{ item.stage }}</p>{% endif %}
+                {% if item.notable_roles %}<p>Roles: {{ item.notable_roles | join(', ') }}</p>{% endif %}
+              {% elif key == 'spotlight' %}
+                <p>{{ item.what_they_do }}</p>
+                <p class="meta">{{ item.why_it_matters }}</p>
+              {% endif %}
+              {% if item.needs_review %}
+                <span class="badge warn">Needs review: {{ item.review_reasons | join('; ') }}</span>
+              {% endif %}
+              <div class="links">
+                {% for url in item.source_urls %}<a href="{{ url }}" target="_blank" rel="noopener">Source {{ loop.index }}</a>{% endfor %}
+              </div>
+            </article>
+          {% endfor %}
+        {% endif %}
+      {% endfor %}
+    {% endif %}
+  </main>
+</body>
+</html>

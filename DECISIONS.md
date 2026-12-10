@@ -90,3 +90,5 @@ Status: Day 1 (ingestion + deduplication) complete. Day 2 and Day 3 entries are 
 - **D49:** Live 5-cluster smoke test validated zero retries/429s (TPM throttle paused 56.63s at 7709/8000), ~2,050 tokens/call (~.0024 for 5 calls), 2 irrelevant drops, 2 clean extractions (Puneet Kala, Oolka), and 1 verifier catch (Unacademy evidence not found in source).
 
 - **D50:** Implemented SQLite persistence (pp/storage/db.py, DigestStore) using stdlib sqlite3 with PRAGMA foreign_keys = ON, contextlib.closing(...) (zero ResourceWarning on Python 3.14), atomic uns + digest_items tables, idempotent upserts (UNIQUE(run_id, cluster_id)), and status="partial" when udget_exhausted=True.
+
+- **D51:** Wired end-to-end un_digest (pp/pipeline/run.py) and FastAPI + Jinja2 edition UI (pp/api/main.py, pp/api/templates/digest.html) backed by DigestStore. Default runs use MockLLM for safe, repeatable demos; --live / live=True uses OpenAICompatClient. Empty sections render "No qualifying items this edition".

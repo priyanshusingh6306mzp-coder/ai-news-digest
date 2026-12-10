@@ -29,12 +29,15 @@ def extract_all(
     client: LLMClient,
     now: datetime,
     max_tokens_per_run: int | None = None,
+    limit: int | None = None,
 ) -> tuple[list[ExtractedStory], RunStats]:
     """Prefilter clusters, run LLM extraction + verification, and collect RunStats."""
     budget = LLM_MAX_TOKENS_PER_RUN if max_tokens_per_run is None else max_tokens_per_run
     kept, dropped = prefilter(clusters, now=now)
     # clusters_prefiltered tracks the count dropped before LLM extraction.
     stats = RunStats(clusters=len(clusters), clusters_prefiltered=len(dropped))
+    if limit is not None:
+        kept = kept[: max(0, limit)]
     stories: list[ExtractedStory] = []
 
     for cluster in kept:
