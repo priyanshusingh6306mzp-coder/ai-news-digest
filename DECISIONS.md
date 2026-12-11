@@ -86,9 +86,18 @@ Status: Day 1 (ingestion + deduplication) complete. Day 2 and Day 3 entries are 
 - **D46:** Known gap: current sources do not include job postings, so the Startups Hiring section is expected to be mostly empty; render "No qualifying items this edition" and document this in the README.
 
 - **D47:** Implemented OpenAICompatClient (pp/llm/openai_compat.py) using the openai SDK against Groq (https://api.groq.com/openai/v1, openai/gpt-oss-20b), with MockLLM remaining the default for offline tests.
-- **D48:** Added a sliding-window TPM throttle (LLM_TPM_LIMIT=8000), 429 etry-after handling, and a per-run token cap (LLM_MAX_TOKENS_PER_RUN=100000) recorded in RunStats.budget_exhausted.
+- **D48:** Added a sliding-window TPM throttle (LLM_TPM_LIMIT=8000), 429 
+etry-after handling, and a per-run token cap (LLM_MAX_TOKENS_PER_RUN=100000) recorded in RunStats.budget_exhausted.
 - **D49:** Live 5-cluster smoke test validated zero retries/429s (TPM throttle paused 56.63s at 7709/8000), ~2,050 tokens/call (~.0024 for 5 calls), 2 irrelevant drops, 2 clean extractions (Puneet Kala, Oolka), and 1 verifier catch (Unacademy evidence not found in source).
 
-- **D50:** Implemented SQLite persistence (pp/storage/db.py, DigestStore) using stdlib sqlite3 with PRAGMA foreign_keys = ON, contextlib.closing(...) (zero ResourceWarning on Python 3.14), atomic uns + digest_items tables, idempotent upserts (UNIQUE(run_id, cluster_id)), and status="partial" when udget_exhausted=True.
+- **D50:** Implemented SQLite persistence (pp/storage/db.py, DigestStore) using stdlib sqlite3 with PRAGMA foreign_keys = ON, contextlib.closing(...) (zero ResourceWarning on Python 3.14), atomic 
+uns + digest_items tables, idempotent upserts (UNIQUE(run_id, cluster_id)), and status="partial" when udget_exhausted=True.
 
-- **D51:** Wired end-to-end un_digest (pp/pipeline/run.py) and FastAPI + Jinja2 edition UI (pp/api/main.py, pp/api/templates/digest.html) backed by DigestStore. Default runs use MockLLM for safe, repeatable demos; --live / live=True uses OpenAICompatClient. Empty sections render "No qualifying items this edition".
+- **D51:** Wired end-to-end 
+un_digest (pp/pipeline/run.py) and FastAPI + Jinja2 edition UI (pp/api/main.py, pp/api/templates/digest.html) backed by DigestStore. Default runs use MockLLM for safe, repeatable demos; --live / live=True uses OpenAICompatClient. Empty sections render "No qualifying items this edition".
+
+
+
+D51: Connection errors and timeouts are retried up to 3 times with 2s and 4s backoff. After 5 consecutive provider failures the run stops with the reason provider_unreachable and records how many clusters were skipped. Found when a live run produced about 30 connection errors in a row and was still saved as completed.
+D52: A run is completed only with zero extraction failures and no early stop, otherwise partial. The page, markdown and JSON show the failure count, the skipped count and the stop reason.
+D53: In a live run Groq's JSON mode returned HTTP 400 "Failed to validate JSON" three times. These are treated as model-output errors and handled by the single retry. A model returning null for a list field is treated as an empty list. Limitation: the 400 detection matches the provider's message text, which can change.

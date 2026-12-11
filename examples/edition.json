@@ -1,24 +1,29 @@
 {
-  "edition_id": "20261211T042213Z-6ca1fd",
-  "generated_at": "2026-12-11T04:22:13.788028+00:00",
+  "edition_id": "20261211T050130Z-87a38c",
+  "generated_at": "2026-12-11T05:01:30.956019+00:00",
   "mode": "live",
   "model": "openai/gpt-oss-20b",
-  "status": "completed",
+  "status": "partial",
+  "stop_reason": "",
+  "extraction_failures": 4,
+  "clusters_skipped": 0,
   "stats": {
     "items_fetched": 73,
-    "clusters": 69,
-    "duplicates_merged": 4,
+    "clusters": 68,
+    "duplicates_merged": 5,
     "clusters_prefiltered": 16,
-    "items_published": 6,
-    "llm_calls": 20,
-    "llm_retries": 1,
-    "llm_input_tokens": 22134,
-    "llm_output_tokens": 10558,
-    "llm_latency_seconds": 24.640377200004878,
-    "estimated_cost_usd": 0.0075636600000000016,
-    "extraction_failures": 34,
-    "items_irrelevant": 10,
-    "items_flagged": 3,
+    "items_published": 11,
+    "llm_calls": 58,
+    "llm_retries": 7,
+    "llm_input_tokens": 58015,
+    "llm_output_tokens": 36779,
+    "llm_latency_seconds": 96.44497180003964,
+    "estimated_cost_usd": 0.02310299,
+    "extraction_failures": 4,
+    "clusters_skipped": 0,
+    "stop_reason": "",
+    "items_irrelevant": 22,
+    "items_flagged": 5,
     "budget_exhausted": false
   },
   "sections": [
@@ -26,6 +31,48 @@
       "key": "fundraising",
       "title": "Fundraising",
       "items": [
+        {
+          "source_urls": [
+            "https://inc42.com/buzz/ninjacart-raises-6-mn-from-flipkart-at-700-mn-valuation",
+            "https://yourstory.com/2026/12/flipkart-to-invest-rs-5728-cr-in-ninjacart-at-usd-700m-valuation"
+          ],
+          "evidence_span": "Flipkart is set to double down on agritech soonicorn Ninjacart, investing \u20b957.3 Cr ($6.2 Mn) in the startup\u2019s ongoing Series D round",
+          "confidence": 0.95,
+          "needs_review": false,
+          "review_reasons": [],
+          "section": "fundraising",
+          "company": "Ninjacart",
+          "round": "Series D",
+          "amount": "\u20b957.3 Cr ($6.2 Mn)",
+          "investors": [
+            "Flipkart"
+          ],
+          "summary": "Flipkart invests \u20b957.3 Cr ($6.2 Mn) in Ninjacart\u2019s ongoing Series D round, valuing the company at $700\u202fmillion post\u2011money.",
+          "score": 7.219948663274234
+        },
+        {
+          "source_urls": [
+            "https://inc42.com/buzz/oolka-secures-45-mn-to-expand-ai-led-credit-and-personal-finance-services",
+            "https://yourstory.com/2026/12/oolka-raises-45-million-series-b-led-by-bessemer-venture-partners"
+          ],
+          "evidence_span": "Oolka has raised $45 Mn (about \u20b9415 Cr) in a Series B funding round led by Bessemer Venture Partners",
+          "confidence": 0.98,
+          "needs_review": false,
+          "review_reasons": [],
+          "section": "fundraising",
+          "company": "Oolka",
+          "round": "Series B",
+          "amount": "$45 Mn",
+          "investors": [
+            "Bessemer Venture Partners",
+            "Prosus Ventures",
+            "Accel",
+            "Lightspeed",
+            "Z47"
+          ],
+          "summary": "Oolka raised $45 Mn in a Series B funding round led by Bessemer Venture Partners, with participation from Prosus Ventures and existing investors Accel, Lightspeed, and Z47.",
+          "score": 6.655885519468044
+        },
         {
           "source_urls": [
             "https://techcrunch.com/2026/12/10/runlayer-nabs-90m-from-iconiq-satya-nadella-and-mustafa-suleyman"
@@ -43,34 +90,15 @@
             "Satya Nadella",
             "Mustafa Suleyman"
           ],
-          "summary": "Runlayer raised $90M in a preemptive round from Iconiq, Satya Nadella, and Mustafa Suleyman.",
-          "score": 5.65118892753471
-        },
-        {
-          "source_urls": [
-            "https://techcrunch.com/2026/12/10/ai-fintech-rogo-hits-3-75b-valuation-8-months-after-its-last-mega-raise"
-          ],
-          "evidence_span": "Rogo, which offers AI-powered financial analysis tools for investment banks and other money managers, has raised a $400 million Series E at a $3.75 billion valuation, co-led by Bessemer Venture Partners and General Catalyst.",
-          "confidence": 1.0,
-          "needs_review": false,
-          "review_reasons": [],
-          "section": "fundraising",
-          "company": "Rogo",
-          "round": "Series E",
-          "amount": "$400 million",
-          "investors": [
-            "Bessemer Venture Partners",
-            "General Catalyst"
-          ],
-          "summary": "Rogo raised $400 million Series E at a $3.75B valuation, co-led by Bessemer Venture Partners and General Catalyst.",
-          "score": 5.581873080530022
+          "summary": "Runlayer raised $90M in a preemptive round led by Iconiq, Satya Nadella, and Mustafa Suleyman.",
+          "score": 5.615269555802918
         },
         {
           "source_urls": [
             "https://inc42.com/buzz/ipo-bound-atomberg-nets-%e2%82%b9596-cr-from-anchor-investors"
           ],
           "evidence_span": "Atomberg Technologies has raised \u20b9596.4 Cr from anchor investors",
-          "confidence": 0.95,
+          "confidence": 0.9,
           "needs_review": false,
           "review_reasons": [],
           "section": "fundraising",
@@ -91,15 +119,15 @@
             "Susquehanna",
             "DSP India"
           ],
-          "summary": "Atomberg Technologies raised \u20b9596.4\u202fCr from anchor investors ahead of its IPO.",
-          "score": 5.388077180995466
+          "summary": "Atomberg Technologies raised \u20b9596.4 Cr from anchor investors ahead of its IPO.",
+          "score": 5.355722552814308
         },
         {
           "source_urls": [
             "https://techcrunch.com/2026/12/10/sunflowers-ai-email-app-is-designed-to-make-your-inbox-a-calmer-place"
           ],
-          "evidence_span": "With $4.2 million in seed funding, Sunflower uses AI to personalize your inbox",
-          "confidence": 0.9,
+          "evidence_span": "With $4.2 million in seed funding, Sunflower uses AI",
+          "confidence": 0.95,
           "needs_review": false,
           "review_reasons": [],
           "section": "fundraising",
@@ -107,33 +135,32 @@
           "round": "seed",
           "amount": "$4.2 million",
           "investors": [],
-          "summary": "Sunflower raised $4.2 million in seed funding to develop an AI email app that personalizes inboxes and reduces clutter.",
-          "score": 5.286631903820142
-        },
-        {
-          "source_urls": [
-            "https://inc42.com/buzz/ninjacart-raises-6-mn-from-flipkart-at-700-mn-valuation"
-          ],
-          "evidence_span": "Flipkart is set to double down on agritech soonicorn Ninjacart, investing \u20b957.3 Cr ($6.2 Mn) in the startup\u2019s ongoing Series D round",
-          "confidence": 0.95,
-          "needs_review": false,
-          "review_reasons": [],
-          "section": "fundraising",
-          "company": "Ninjacart",
-          "round": "Series D",
-          "amount": "\u20b957.3 Cr ($6.2 Mn)",
-          "investors": [
-            "Flipkart"
-          ],
-          "summary": "Flipkart invested \u20b957.3 Cr ($6.2 Mn) in Ninjacart\u2019s ongoing Series D round, valuing the agritech startup at $700 Mn post\u2011money.",
-          "score": 5.250438507460549
+          "summary": "Sunflower raised $4.2 million in seed funding.",
+          "score": 5.255651696972542
         }
       ]
     },
     {
       "key": "talent_move",
       "title": "Talent and Leadership Moves",
-      "items": []
+      "items": [
+        {
+          "source_urls": [
+            "https://inc42.com/buzz/physicswallah-appoints-former-atlassian-executive-puneet-kala-as-cto",
+            "https://yourstory.com/2026/12/physicswallah-appoints-puneet-kala-as-cto"
+          ],
+          "evidence_span": "PhysicsWallah (PW) has appointed Puneet Kala as chief technology officer",
+          "confidence": 0.95,
+          "needs_review": false,
+          "review_reasons": [],
+          "section": "talent_move",
+          "person": "Puneet Kala",
+          "previous_role": "former Atlassian executive",
+          "new_role": "Chief Technology Officer at PhysicsWallah",
+          "summary": "PhysicsWallah appointed Puneet Kala as CTO to lead its technology strategy, platforms, and engineering, leveraging his AI experience.",
+          "score": 6.59520132211354
+        }
+      ]
     },
     {
       "key": "hiring",
@@ -146,6 +173,34 @@
       "items": [
         {
           "source_urls": [
+            "https://yourstory.com/2026/12/parkobot-rent-private-parking-spaces-robotic-barrier-app-kolkata"
+          ],
+          "evidence_span": "Parkobot is tackling urban parking problems by monetising unused private spaces",
+          "confidence": 0.8,
+          "needs_review": false,
+          "review_reasons": [],
+          "section": "spotlight",
+          "company": "Parkobot",
+          "what_they_do": "Monetises unused private parking spaces via a robotic barrier app.",
+          "why_it_matters": "Addresses urban parking congestion and provides a new revenue stream for private space owners.",
+          "score": 5.292410963396501
+        },
+        {
+          "source_urls": [
+            "https://inc42.com/buzz/perfora-narrows-fy26-loss-by-33-yoy-to-%e2%82%b97-cr-revenue-jumps-25"
+          ],
+          "evidence_span": "Perfora\u2019s net loss narrowed 32.9% to \u20b97 Cr in FY26 from \u20b910.4 Cr in FY25",
+          "confidence": 0.9,
+          "needs_review": false,
+          "review_reasons": [],
+          "section": "spotlight",
+          "company": "Perfora",
+          "what_they_do": "D2C oral care startup selling dental and oral care products including electric toothbrushes, mouthwash, flossers, and whitening pens.",
+          "why_it_matters": "Highlights narrowing loss, revenue growth, and investor backing, indicating market traction and potential for future growth.",
+          "score": 4.7724222645917225
+        },
+        {
+          "source_urls": [
             "https://inc42.com/buzz/fireflies-ai-eyes-cheaper-india-subscriptions-recorder-preorders-to-open-in-jan"
           ],
           "evidence_span": "Fireflies.ai will open preorders for its hardware recorder, Fly, next month",
@@ -156,7 +211,35 @@
           "company": "Fireflies.ai",
           "what_they_do": "AI-powered meeting assistant startup offering transcription, AI assistant Fred, and a hardware recorder Fly.",
           "why_it_matters": "Expanding into hardware to meet customer demand for integrated recording and transcription, enhancing its agentic capabilities.",
-          "score": 4.695357705078721
+          "score": 4.66561411771156
+        },
+        {
+          "source_urls": [
+            "https://inc42.com/buzz/kwality-walls-to-acquire-majority-stake-in-go-zero"
+          ],
+          "evidence_span": "Ice cream maker Kwality Wall\u2019s (India) is in advanced talks to acquire a majority stake in homegrown ice cream brand Go Zero",
+          "confidence": 0.8,
+          "needs_review": false,
+          "review_reasons": [],
+          "section": "spotlight",
+          "company": "Go Zero",
+          "what_they_do": "Zero-sugar, high-protein, low-calorie ice creams",
+          "why_it_matters": "Acquisition by Kwality Wall\u2019s could expand Go Zero's distribution and manufacturing capabilities.",
+          "score": 4.472213517018334
+        },
+        {
+          "source_urls": [
+            "https://yourstory.com/2026/12/amazon-bets-on-ai-exports-and-rail-as-it-outlines-india-push-at-smbhav-2026"
+          ],
+          "evidence_span": "Amazon has launched a new AI tool for sellers, brought its Alexa-powered shopping assistant to India and signed an agreement with Indian Railways",
+          "confidence": 0.9,
+          "needs_review": false,
+          "review_reasons": [],
+          "section": "spotlight",
+          "company": "Amazon",
+          "what_they_do": "Amazon launched a new AI tool for sellers, introduced Alexa for Shopping on Amazon.in, and signed an agreement with Indian Railways to expand rail logistics.",
+          "why_it_matters": "These initiatives aim to boost e-commerce efficiency, expand export capabilities, and enhance logistics infrastructure in India, supporting the government's $100B textile export goal and Amazon's $48B investment plan.",
+          "score": 4.369719592548017
         }
       ]
     }
