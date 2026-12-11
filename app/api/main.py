@@ -54,7 +54,11 @@ def create_app(
         request: Request, live: bool, limit: int | None, body: RunRequest | None, write_files: bool,
     ) -> dict:
         use_live = body.live if body is not None else live
-        run_limit = body.limit if (body is not None and body.limit is not None) else limit
+        raw_limit = body.limit if (body is not None and body.limit is not None) else limit
+        # Treat 0, negative, or None as "no limit"; cap uncapped live API requests to avoid long runs.
+        run_limit = raw_limit if (raw_limit is not None and raw_limit > 0) else None
+        if use_live and run_limit is None:
+            run_limit = config.LIVE_API_DEFAULT_LIMIT
         if use_live and not config.LLM_API_KEY:
             raise HTTPException(status_code=400, detail="LLM_API_KEY is required when live=true.")
         saved = run_digest(

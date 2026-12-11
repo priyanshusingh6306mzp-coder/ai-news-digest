@@ -77,11 +77,13 @@ def test_same_url_with_different_utm_merges_into_one_cluster() -> None:
         title="Gamma Hiring Engineers",
         url="https://example.com/gamma?utm_source=rss",
         clean_text="Short snippet.",
+        source_name="Inc42",
     )
     b = _make_item(
         title="Gamma Hiring Engineers",
         url="https://www.example.com/gamma/?utm_source=newsletter&fbclid=123",
         clean_text="Much longer detailed article about Gamma hiring founding engineers.",
+        source_name="Inc42",
     )
 
     clusters, stats = cluster_items([a, b])
@@ -109,10 +111,10 @@ def test_empty_and_single_item() -> None:
 
 def test_shuffled_input_order_produces_same_clusters() -> None:
     items = [
-        _make_item("Acme raises ₹40 crore", "https://a.example/1", "Acme raised ₹40 crore led by Peak XV."),
-        _make_item("Peak XV backs Acme with 40 crore round", "https://b.example/2", "Acme closed a 40 crore round with Peak XV."),
-        _make_item("Delta Cloud hires CTO", "https://c.example/3", "Delta Cloud appointed a new CTO from Stripe."),
-        _make_item("Epsilon Bio opens lab", "https://d.example/4", "Epsilon Bio opened a biotech lab in Boston."),
+        _make_item("Acme raises ₹40 crore", "https://a.example/1", "Acme raised ₹40 crore led by Peak XV.", source_name="Source A"),
+        _make_item("Peak XV backs Acme with 40 crore round", "https://b.example/2", "Acme closed a 40 crore round with Peak XV.", source_name="Source B"),
+        _make_item("Delta Cloud hires CTO", "https://c.example/3", "Delta Cloud appointed a new CTO from Stripe.", source_name="Source C"),
+        _make_item("Epsilon Bio opens lab", "https://d.example/4", "Epsilon Bio opened a biotech lab in Boston.", source_name="Source D"),
     ]
     baseline_clusters, _ = cluster_items(items)
     baseline_sets = {frozenset(c.source_urls) for c in baseline_clusters}
@@ -140,11 +142,13 @@ def test_bonus_required_for_paraphrased_funding_pair(monkeypatch: pytest.MonkeyP
         title="Acme Robotics raises $10M Series A",
         url="https://technews.example/acme-series-a",
         clean_text="Acme Robotics closed a $10M Series A funding round led by Sequoia Capital for warehouse bots.",
+        source_name="TechNews",
     )
     b = _make_item(
         title="Sequoia backs Acme Robotics with 10 million investment",
         url="https://venture.example/acme-deal",
         clean_text="Warehouse bots maker Acme Robotics secured 10 million in new Series A capital from Sequoia Capital.",
+        source_name="VentureBeat",
     )
 
     score_with_bonus = pair_score(a, b)
@@ -190,6 +194,7 @@ def test_transitive_chaining_in_union_find() -> None:
         title="Acme Robotics launches autonomous warehouse forklift",
         url="https://a.example/acme-forklift",
         clean_text="Acme Robotics unveiled an autonomous warehouse forklift with LiDAR navigation.",
+        source_name="Source A",
     )
     b = _make_item(
         title="Acme Robotics launches warehouse forklift while Zeta Cloud acquires OpsDB",
@@ -198,11 +203,13 @@ def test_transitive_chaining_in_union_find() -> None:
             "Acme Robotics unveiled an autonomous warehouse forklift with LiDAR navigation. "
             "Separately, Zeta Cloud acquired OpsDB to boost enterprise database observability."
         ),
+        source_name="Source B",
     )
     c = _make_item(
         title="Zeta Cloud acquires OpsDB for observability",
         url="https://c.example/zeta-opsdb",
         clean_text="Zeta Cloud acquired OpsDB to boost enterprise database observability.",
+        source_name="Source C",
     )
 
     ab, bc, ac = pair_score(a, b), pair_score(b, c), pair_score(a, c)
@@ -241,31 +248,37 @@ def test_batch_pairwise_scores_matches_clustering_and_corpus_pair_score() -> Non
             "Acme Robotics raises $10M Series A",
             "https://a.example/acme",
             "Acme Robotics closed a $10M Series A funding round led by Sequoia Capital.",
+            source_name="Source A",
         ),
         _make_item(
             "Sequoia backs Acme Robotics with 10 million investment",
             "https://b.example/acme-2",
             "Warehouse robotics startup Acme Robotics secured 10 million in Series A capital from Sequoia Capital.",
+            source_name="Source B",
         ),
         _make_item(
             "Zeta Cloud acquires OpsDB for $45M",
             "https://c.example/zeta",
             "Zeta Cloud acquired OpsDB for $45M to expand database observability tooling.",
+            source_name="Source A",
         ),
         _make_item(
             "OpsDB bought by Zeta Cloud in 45 million deal",
             "https://d.example/zeta-2",
             "Database observability vendor OpsDB was acquired by Zeta Cloud for 45 million.",
+            source_name="Source B",
         ),
         _make_item(
             "SolarGrid expands battery plants in Texas",
             "https://e.example/solar",
             "SolarGrid announced two utility-scale lithium battery plants in west Texas.",
+            source_name="Source C",
         ),
         _make_item(
             "MedBio starts Phase 2 clinical trials",
             "https://f.example/medbio",
             "MedBio enrolled patients for a Phase 2 oncology drug study in Boston.",
+            source_name="Source D",
         ),
     ]
 

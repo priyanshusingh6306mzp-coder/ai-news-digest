@@ -95,3 +95,52 @@ def test_home_renders_all_sections_empty_states_and_review_badge(tmp_path: Path)
     assert "Needs review:" in html
     assert "amount not found in source" in html
     assert "Oolka" in html
+
+
+def _distinct_items(count: int) -> list[RawItem]:
+    topics = [
+        ("AlphaChip", "semiconductor lithography wafer packaging"),
+        ("BetaMed", "cardiology wearable sensor clinical trial"),
+        ("GammaFreight", "autonomous rail locomotive yard scheduling"),
+        ("DeltaBio", "synthetic enzyme fermentation bioreactor scaleup"),
+        ("EpsilonPay", "crossborder treasury settlement stablecoin rails"),
+        ("ZetaRobotic", "warehouse humanoid pallet picking actuators"),
+        ("EtaCloud", "serverless gpu kernel scheduling compiler"),
+        ("ThetaGrid", "substation transformer load balancing storage"),
+        ("IotaSec", "identity zero trust kernel eBPF firewall"),
+        ("KappaAero", "electric vertical takeoff commuter airframe"),
+        ("LambdaEdu", "vocational welder simulatorvr apprenticeship"),
+        ("MuChem", "catalytic carbon capture membrane sorbent"),
+    ]
+    return [
+        RawItem(
+            title=f"{topics[i][0]} launches major enterprise platform",
+            url=f"https://example.com/item/{i}", source_name="StubFeed",
+            clean_text=f"{topics[i][0]} builds {topics[i][1]} systems for industrial customers globally. " * 3,
+            fetched_at=NOW, published_at=NOW,
+        )
+        for i in range(count)
+    ]
+
+
+def test_generate_limit_zero_null_three_and_live_default(tmp_path: Path, monkeypatch) -> None:
+    items = _distinct_items(12)
+    store = DigestStore(tmp_path / "limits.db")
+    mock_client = TestClient(create_app(store=store, connectors=[_StubConnector("StubFeed", items)], edition_dir=tmp_path))
+
+    for body in ({"live": False, "limit": 0}, {"live": False, "limit": None}):
+        resp = mock_client.post("/editions/generate", json=body)
+        assert resp.status_code == 200 and resp.json()["stats"]["llm_calls"] == 12
+
+    limited = mock_client.post("/editions/generate", json={"live": False, "limit": 3})
+    assert limited.status_code == 200 and limited.json()["stats"]["llm_calls"] == 3
+
+    monkeypatch.setattr("app.api.main.config.LLM_API_KEY", "test-key")
+    irrel = json.dumps({"relevant": False, "reason": "Product update.", "item": None})
+    for body in ({"live": True}, {"live": True, "limit": 0}):
+        llm = MockLLM([irrel] * 12)
+        live_client = TestClient(create_app(
+            store=store, connectors=[_StubConnector("StubFeed", items)], llm_client=llm, edition_dir=tmp_path,
+        ))
+        resp = live_client.post("/editions/generate", json=body)
+        assert resp.status_code == 200 and resp.json()["stats"]["llm_calls"] == 10 and len(llm.calls) == 10

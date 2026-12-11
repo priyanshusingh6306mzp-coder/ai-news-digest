@@ -94,7 +94,7 @@ Generate a saved edition in `data/digest.db`, export Markdown/JSON, or start the
 ### API Endpoints
 
 - `GET /` : Dark-mode HTML edition with section cards, mode/model badge, `RunStats` bar, and `Needs review` badges.
-- `POST /editions/generate` : Run the pipeline with optional JSON body `{"live": false, "limit": null}`, save to SQLite, and write `data/edition.md` and `data/edition.json` (returns `400` if `live=true` without `LLM_API_KEY`).
+- `POST /editions/generate` : Run the pipeline with optional JSON body `{"live": false, "limit": null}` (`limit <= 0` or `null` means no limit in mock mode; `live=true` defaults to `LIVE_API_DEFAULT_LIMIT = 10` when no positive limit is given), save to SQLite, and write `data/edition.md` and `data/edition.json` (returns `400` if `live=true` without `LLM_API_KEY`).
 - `GET /editions/latest` : Latest saved edition in CMS-ready JSON (`404` if empty).
 - `GET /editions/latest.md` : Latest saved edition as `text/markdown` (`404` if empty).
 - **Aliases:** `GET /api/digest/latest`, `GET /api/runs`, and `POST /api/runs` remain available as aliases.
@@ -128,6 +128,8 @@ All environment variables read by `app/config.py` (matching `.env.example` exact
 
 ## Known limitations
 
+- **Same-outlet deduplication:** Articles from the same outlet about the same event are not merged by text similarity (only identical normalized URLs merge).
+- **Amount bonus scope:** The deduplication amount bonus counts any matching money figure appearing in the article text.
 - **Grounding checks presence, not support.** Verification confirms that the evidence quote, amount, names, investors and URLs appear in the source text. It does not confirm that the quote actually supports the claim (a real sentence about a different round would pass).
 - **No cross-source conflict handling.** If two sources report different amounts for one event, they are not reconciled or flagged as a conflict.
 - **Flagged stories are shown, not withheld.** They carry a `Needs review` badge and a ranking penalty.

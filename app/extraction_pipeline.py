@@ -36,8 +36,9 @@ def extract_all(
     kept, dropped = prefilter(clusters, now=now)
     # clusters_prefiltered tracks the count dropped before LLM extraction.
     stats = RunStats(clusters=len(clusters), clusters_prefiltered=len(dropped))
-    if limit is not None:
-        kept = kept[: max(0, limit)]
+    effective_limit = limit if (limit is not None and limit > 0) else None
+    if effective_limit is not None:
+        kept = kept[:effective_limit]
     stories: list[ExtractedStory] = []
     consecutive_provider_failures = 0
 

@@ -74,6 +74,8 @@ def run_digest(
 ) -> dict:
     """Run ingestion -> prefilter -> extraction -> verify -> rank -> SQLite save."""
     run_ts = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    # Treat limit <= 0 (e.g. Swagger's default 0) or None as unlimited.
+    effective_limit = limit if (limit is not None and limit > 0) else None
     clusters, ingest_stats, _ = run_ingestion(SOURCES if connectors is None else connectors)
 
     if llm_client is not None:
@@ -86,12 +88,12 @@ def run_digest(
         model = client.model
     else:
         kept, _ = prefilter(clusters, now=run_ts)
-        batch = kept[: max(0, limit)] if limit is not None else kept
+        batch = kept[:effective_limit] if effective_limit is not None else kept
         client = MockLLM([_canned_json_for_cluster(c) for c in batch])
         mode = "mock"
         model = "mock"
 
-    stories, extract_stats = extract_all(clusters, client, now=run_ts, limit=limit)
+    stories, extract_stats = extract_all(clusters, client, now=run_ts, limit=effective_limit)
     ranked = rank_stories(stories, now=run_ts)
     ranked_items = [story for bucket in ranked.values() for story in bucket]
     combined_stats = _merge_stats(ingest_stats, extract_stats, items_published=len(ranked_items))

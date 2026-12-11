@@ -92,7 +92,8 @@ def pairwise_score_parts(items: list[RawItem]) -> dict[tuple[int, int], tuple[fl
     parts: dict[tuple[int, int], tuple[float, dict[str, float]]] = {}
     for i in range(len(items)):
         for j in range(i + 1, len(items)):
-            if roundups[i] or roundups[j]:
+            # Block same-outlet text merges so templated IPO/bulk-deal posts never cluster together.
+            if roundups[i] or roundups[j] or items[i].source_name == items[j].source_name:
                 parts[(i, j)] = (0.0, {"amount": 0.0, "title": 0.0})
             else:
                 base = float(sims[i][j])
@@ -108,7 +109,7 @@ def pair_score(a: RawItem, b: RawItem, corpus: list[RawItem] | None = None) -> f
     """Score two items using either the full corpus TF-IDF fit or a 2-item fit."""
     if corpus is None:
         return pairwise_scores([a, b])[(0, 1)]
-    if is_roundup(a) or is_roundup(b):
+    if is_roundup(a) or is_roundup(b) or a.source_name == b.source_name:
         return 0.0
     text_a, text_b = _item_text(a), _item_text(b)
     try:
