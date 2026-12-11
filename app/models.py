@@ -36,6 +36,7 @@ class RunStats(BaseModel):
     clusters: int = 0
     duplicates_merged: int = 0
     clusters_prefiltered: int = 0
+    items_published: int = 0
     llm_calls: int = 0
     llm_retries: int = 0
     llm_input_tokens: int = 0

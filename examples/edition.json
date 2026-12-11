@@ -1,0 +1,164 @@
+{
+  "edition_id": "20261211T042213Z-6ca1fd",
+  "generated_at": "2026-12-11T04:22:13.788028+00:00",
+  "mode": "live",
+  "model": "openai/gpt-oss-20b",
+  "status": "completed",
+  "stats": {
+    "items_fetched": 73,
+    "clusters": 69,
+    "duplicates_merged": 4,
+    "clusters_prefiltered": 16,
+    "items_published": 6,
+    "llm_calls": 20,
+    "llm_retries": 1,
+    "llm_input_tokens": 22134,
+    "llm_output_tokens": 10558,
+    "llm_latency_seconds": 24.640377200004878,
+    "estimated_cost_usd": 0.0075636600000000016,
+    "extraction_failures": 34,
+    "items_irrelevant": 10,
+    "items_flagged": 3,
+    "budget_exhausted": false
+  },
+  "sections": [
+    {
+      "key": "fundraising",
+      "title": "Fundraising",
+      "items": [
+        {
+          "source_urls": [
+            "https://techcrunch.com/2026/12/10/runlayer-nabs-90m-from-iconiq-satya-nadella-and-mustafa-suleyman"
+          ],
+          "evidence_span": "Runlayer nabs $90M from Iconiq, Satya Nadella, and Mustafa Suleyman",
+          "confidence": 0.9,
+          "needs_review": false,
+          "review_reasons": [],
+          "section": "fundraising",
+          "company": "Runlayer",
+          "round": null,
+          "amount": "$90M",
+          "investors": [
+            "Iconiq",
+            "Satya Nadella",
+            "Mustafa Suleyman"
+          ],
+          "summary": "Runlayer raised $90M in a preemptive round from Iconiq, Satya Nadella, and Mustafa Suleyman.",
+          "score": 5.65118892753471
+        },
+        {
+          "source_urls": [
+            "https://techcrunch.com/2026/12/10/ai-fintech-rogo-hits-3-75b-valuation-8-months-after-its-last-mega-raise"
+          ],
+          "evidence_span": "Rogo, which offers AI-powered financial analysis tools for investment banks and other money managers, has raised a $400 million Series E at a $3.75 billion valuation, co-led by Bessemer Venture Partners and General Catalyst.",
+          "confidence": 1.0,
+          "needs_review": false,
+          "review_reasons": [],
+          "section": "fundraising",
+          "company": "Rogo",
+          "round": "Series E",
+          "amount": "$400 million",
+          "investors": [
+            "Bessemer Venture Partners",
+            "General Catalyst"
+          ],
+          "summary": "Rogo raised $400 million Series E at a $3.75B valuation, co-led by Bessemer Venture Partners and General Catalyst.",
+          "score": 5.581873080530022
+        },
+        {
+          "source_urls": [
+            "https://inc42.com/buzz/ipo-bound-atomberg-nets-%e2%82%b9596-cr-from-anchor-investors"
+          ],
+          "evidence_span": "Atomberg Technologies has raised \u20b9596.4 Cr from anchor investors",
+          "confidence": 0.95,
+          "needs_review": false,
+          "review_reasons": [],
+          "section": "fundraising",
+          "company": "Atomberg Technologies",
+          "round": "anchor investors",
+          "amount": "\u20b9596.4 Cr",
+          "investors": [
+            "SBI",
+            "ICICI Prudential",
+            "HDFC Mutual Fund",
+            "Kotak Mahindra",
+            "Motilal Oswal Multi-Cap Fund",
+            "Bajaj Finserv",
+            "BlackRock",
+            "Fidelity",
+            "Edelweiss",
+            "Invesco",
+            "Susquehanna",
+            "DSP India"
+          ],
+          "summary": "Atomberg Technologies raised \u20b9596.4\u202fCr from anchor investors ahead of its IPO.",
+          "score": 5.388077180995466
+        },
+        {
+          "source_urls": [
+            "https://techcrunch.com/2026/12/10/sunflowers-ai-email-app-is-designed-to-make-your-inbox-a-calmer-place"
+          ],
+          "evidence_span": "With $4.2 million in seed funding, Sunflower uses AI to personalize your inbox",
+          "confidence": 0.9,
+          "needs_review": false,
+          "review_reasons": [],
+          "section": "fundraising",
+          "company": "Sunflower",
+          "round": "seed",
+          "amount": "$4.2 million",
+          "investors": [],
+          "summary": "Sunflower raised $4.2 million in seed funding to develop an AI email app that personalizes inboxes and reduces clutter.",
+          "score": 5.286631903820142
+        },
+        {
+          "source_urls": [
+            "https://inc42.com/buzz/ninjacart-raises-6-mn-from-flipkart-at-700-mn-valuation"
+          ],
+          "evidence_span": "Flipkart is set to double down on agritech soonicorn Ninjacart, investing \u20b957.3 Cr ($6.2 Mn) in the startup\u2019s ongoing Series D round",
+          "confidence": 0.95,
+          "needs_review": false,
+          "review_reasons": [],
+          "section": "fundraising",
+          "company": "Ninjacart",
+          "round": "Series D",
+          "amount": "\u20b957.3 Cr ($6.2 Mn)",
+          "investors": [
+            "Flipkart"
+          ],
+          "summary": "Flipkart invested \u20b957.3 Cr ($6.2 Mn) in Ninjacart\u2019s ongoing Series D round, valuing the agritech startup at $700 Mn post\u2011money.",
+          "score": 5.250438507460549
+        }
+      ]
+    },
+    {
+      "key": "talent_move",
+      "title": "Talent and Leadership Moves",
+      "items": []
+    },
+    {
+      "key": "hiring",
+      "title": "Startups Hiring",
+      "items": []
+    },
+    {
+      "key": "spotlight",
+      "title": "Company Spotlight",
+      "items": [
+        {
+          "source_urls": [
+            "https://inc42.com/buzz/fireflies-ai-eyes-cheaper-india-subscriptions-recorder-preorders-to-open-in-jan"
+          ],
+          "evidence_span": "Fireflies.ai will open preorders for its hardware recorder, Fly, next month",
+          "confidence": 0.9,
+          "needs_review": false,
+          "review_reasons": [],
+          "section": "spotlight",
+          "company": "Fireflies.ai",
+          "what_they_do": "AI-powered meeting assistant startup offering transcription, AI assistant Fred, and a hardware recorder Fly.",
+          "why_it_matters": "Expanding into hardware to meet customer demand for integrated recording and transcription, enhancing its agentic capabilities.",
+          "score": 4.695357705078721
+        }
+      ]
+    }
+  ]
+}

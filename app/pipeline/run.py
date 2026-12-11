@@ -42,12 +42,13 @@ def _canned_json_for_cluster(cluster: StoryCluster) -> str:
     })
 
 
-def _merge_stats(ingest: RunStats, extract: RunStats) -> RunStats:
+def _merge_stats(ingest: RunStats, extract: RunStats, items_published: int = 0) -> RunStats:
     return RunStats(
         items_fetched=ingest.items_fetched,
         clusters=ingest.clusters,
         duplicates_merged=ingest.duplicates_merged,
         clusters_prefiltered=extract.clusters_prefiltered,
+        items_published=items_published,
         llm_calls=extract.llm_calls,
         llm_retries=extract.llm_retries,
         llm_input_tokens=extract.llm_input_tokens,
@@ -75,20 +76,26 @@ def run_digest(
 
     if llm_client is not None:
         client = llm_client
+        mode = "live" if isinstance(client, OpenAICompatClient) else "mock"
+        model = getattr(client, "model", "mock")
     elif use_live_llm and LLM_API_KEY:
         client = OpenAICompatClient()
+        mode = "live"
+        model = client.model
     else:
         kept, _ = prefilter(clusters, now=run_ts)
         batch = kept[: max(0, limit)] if limit is not None else kept
         client = MockLLM([_canned_json_for_cluster(c) for c in batch])
+        mode = "mock"
+        model = "mock"
 
     stories, extract_stats = extract_all(clusters, client, now=run_ts, limit=limit)
-    combined_stats = _merge_stats(ingest_stats, extract_stats)
     ranked = rank_stories(stories, now=run_ts)
     ranked_items = [story for bucket in ranked.values() for story in bucket]
+    combined_stats = _merge_stats(ingest_stats, extract_stats, items_published=len(ranked_items))
 
     run_id = f"{run_ts.strftime('%Y%m%dT%H%M%SZ')}-{uuid4().hex[:6]}"
-    store.save_run(run_id, combined_stats, ranked_items, created_at=run_ts)
+    store.save_run(run_id, combined_stats, ranked_items, created_at=run_ts, mode=mode, model=model)
     saved = store.get_run(run_id)
     assert saved is not None
     return saved

@@ -25,6 +25,10 @@
     .status { background: #163022; color: #3fb950; }
     .status.partial { background: #332611; color: var(--warn); }
     .warn { background: #332611; color: var(--warn); margin-top: 8px; }
+    .mock-banner {
+      padding: 10px 14px; margin-bottom: 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 600;
+      background: #2b2110; border: 1px solid #594119; color: var(--warn);
+    }
     .card {
       padding: 14px 16px; margin-bottom: 12px; background: var(--surface);
       border: 1px solid var(--border); border-radius: 8px;
@@ -46,9 +50,14 @@
         <p class="meta">Run <code>python -m app.pipeline.run</code> or send <code>POST /api/runs</code> to generate your first edition.</p>
       </div>
     {% else %}
+      {% if edition.mode == 'mock' %}
+        <div class="mock-banner">Mock data, not real extraction</div>
+      {% endif %}
       <div class="stats">
         <span class="badge status {{ 'partial' if edition.status == 'partial' else '' }}">{{ edition.status }}</span>
+        <span class="badge">{{ edition.mode }} · {{ edition.model }}</span>
         <span>Edition: {{ edition.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</span>
+        <span>Published: {{ edition.stats.items_published }}</span>
         <span>Kept: {{ edition.stats.clusters - edition.stats.clusters_prefiltered }}</span>
         <span>Calls: {{ edition.stats.llm_calls }}</span>
         <span>Flagged: {{ edition.stats.items_flagged }}</span>
@@ -84,7 +93,11 @@
                 <span class="badge warn">Needs review: {{ item.review_reasons | join('; ') }}</span>
               {% endif %}
               <div class="links">
-                {% for url in item.source_urls %}<a href="{{ url }}" target="_blank" rel="noopener">Source {{ loop.index }}</a>{% endfor %}
+                {% for url in item.source_urls %}
+                  {% if url.startswith(('http://', 'https://')) %}
+                    <a href="{{ url }}" target="_blank" rel="noopener">Source {{ loop.index }}</a>
+                  {% endif %}
+                {% endfor %}
               </div>
             </article>
           {% endfor %}
