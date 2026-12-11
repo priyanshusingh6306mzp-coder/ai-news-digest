@@ -1,6 +1,7 @@
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 import json
+import sys
 from pathlib import Path
 
 from app.llm.cost import estimate_cost
@@ -16,6 +17,8 @@ FIXED_OUTPUT_TOKENS_PER_CALL = 400
 
 
 def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")  # piped output on Windows defaults to cp1252
+    raw = json.loads(SNAPSHOT_PATH.read_text(encoding="utf-8"))
     raw = json.loads(SNAPSHOT_PATH.read_text(encoding="utf-8"))
     items = [RawItem.model_validate(entry) for entry in raw]
     clusters, _ = cluster_items(items)
