@@ -3,7 +3,7 @@ import logging
 
 from pydantic import BaseModel
 
-from app.config import LLM_MAX_TOKENS_PER_RUN
+from app.config import CONSECUTIVE_FAILURE_LIMIT, LLM_MAX_TOKENS_PER_RUN
 from app.llm.base import LLMClient
 from app.llm.extract import run_extraction
 from app.llm.prompts import SYSTEM_PROMPT, build_user_message
@@ -39,11 +39,14 @@ def extract_all(
     if limit is not None:
         kept = kept[: max(0, limit)]
     stories: list[ExtractedStory] = []
+    consecutive_provider_failures = 0
 
-    for cluster in kept:
+    for idx, cluster in enumerate(kept):
         if budget is not None and (stats.llm_input_tokens + stats.llm_output_tokens) >= budget:
             logger.warning("Token budget exhausted (%d >= %d); stopping extraction loop.", stats.llm_input_tokens + stats.llm_output_tokens, budget)
             stats.budget_exhausted = True
+            stats.stop_reason = "budget_exhausted"
+            stats.clusters_skipped = len(kept) - idx
             break
         try:
             allowed_urls = list(dict.fromkeys(normalize_url(u) for u in cluster.source_urls))
@@ -59,7 +62,19 @@ def extract_all(
 
             if result is None:
                 stats.extraction_failures += 1
+                if usage.provider_failed:
+                    consecutive_provider_failures += 1
+                    if consecutive_provider_failures >= CONSECUTIVE_FAILURE_LIMIT:
+                        stats.stop_reason = "provider_unreachable"
+                        stats.clusters_skipped = len(kept) - (idx + 1)
+                        logger.warning(
+                            "Circuit breaker tripped after %d consecutive provider failures; skipped=%d",
+                            consecutive_provider_failures,
+                            stats.clusters_skipped,
+                        )
+                        break
                 continue
+            consecutive_provider_failures = 0
             if not result.relevant or result.item is None:
                 stats.items_irrelevant += 1
                 continue

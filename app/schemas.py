@@ -42,6 +42,11 @@ class FundraisingItem(_BaseStoryItem):
     investors: list[str] = Field(default_factory=list, description="Named investors participating in the round.")
     summary: str = Field(..., description="Concise factual summary of the fundraising announcement.")
 
+    @field_validator("investors", mode="before")
+    @classmethod
+    def _null_investors_to_empty(cls, value: object) -> object:
+        return [] if value is None else value
+
 
 class TalentMoveItem(_BaseStoryItem):
     section: Literal["talent_move"] = Field(..., description="Section identifier: always 'talent_move'.")
@@ -57,6 +62,11 @@ class HiringItem(_BaseStoryItem):
     stage: str | None = Field(default=None, description="Company funding or growth stage, if mentioned.")
     notable_roles: list[str] = Field(default_factory=list, description="Key open engineering, research, or product roles.")
     apply_or_source_url: str | None = Field(default=None, description="Application or announcement URL.")
+
+    @field_validator("notable_roles", mode="before")
+    @classmethod
+    def _null_roles_to_empty(cls, value: object) -> object:
+        return [] if value is None else value
 
 
 class SpotlightItem(_BaseStoryItem):

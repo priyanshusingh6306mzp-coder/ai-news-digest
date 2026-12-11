@@ -41,14 +41,10 @@ def _detail_lines(item: StoryItem) -> list[str]:
         lines = [f"- Summary: {item.summary}"]
         if item.round or item.amount:
             lines.append(f"- Round/Amount: {item.round or 'N/A'} | {item.amount or 'N/A'}")
-        if item.investors:
-            lines.append(f"- Investors: {', '.join(item.investors)}")
-        return lines
+        return lines + ([f"- Investors: {', '.join(item.investors)}"] if item.investors else [])
     if isinstance(item, TalentMoveItem):
-        lines = [f"- New role: {item.new_role}"]
-        if item.previous_role:
-            lines.append(f"- Previous role: {item.previous_role}")
-        return lines + [f"- Summary: {item.summary}"]
+        prev = [f"- Previous role: {item.previous_role}"] if item.previous_role else []
+        return [f"- New role: {item.new_role}"] + prev + [f"- Summary: {item.summary}"]
     if isinstance(item, HiringItem):
         lines = [f"- Stage: {item.stage or 'N/A'}"]
         if item.notable_roles:
@@ -63,19 +59,23 @@ def render_markdown(run: dict) -> str:
     """Render a saved run dictionary into deterministic Markdown."""
     stats: RunStats = run["stats"]
     mode, model = run.get("mode", "mock"), run.get("model", "mock")
+    status = run.get("status", "completed")
+    stop_reason = run.get("stop_reason") or stats.stop_reason
+    failures = run.get("extraction_failures", stats.extraction_failures)
+    skipped = run.get("clusters_skipped", stats.clusters_skipped)
     clusters_kept = max(0, stats.clusters - stats.clusters_prefiltered)
     tokens = stats.llm_input_tokens + stats.llm_output_tokens
-    lines = [
-        "# AI News Digest",
-        f"Generated: {_format_utc(run['created_at'])} | Mode: {mode} ({model})",
-    ]
+    lines = ["# AI News Digest", f"Generated: {_format_utc(run['created_at'])} | Mode: {mode} ({model}) | Status: {status}"]
     if mode == "mock":
         lines.append("> Mock data, not real extraction")
-    lines.append(
-        f"Stats: fetched={stats.items_fetched}, merged={stats.duplicates_merged}, "
-        f"clusters_kept={clusters_kept}, published={stats.items_published}, "
-        f"flagged={stats.items_flagged}, tokens={tokens}, est_cost=${stats.estimated_cost_usd:.4f}"
+    stats_line = (
+        f"Stats: fetched={stats.items_fetched}, merged={stats.duplicates_merged}, clusters_kept={clusters_kept}, "
+        f"published={stats.items_published}, flagged={stats.items_flagged}, Extraction failures: {failures}, "
+        f"skipped: {skipped}, tokens={tokens}, est_cost=${stats.estimated_cost_usd:.4f}"
     )
+    if stop_reason:
+        stats_line += f" | Stop reason: {stop_reason}"
+    lines.append(stats_line)
 
     scores_map: dict[str, list[float]] = run.get("scores", {})
     for key, title in SECTION_ORDER:
@@ -113,13 +113,13 @@ def render_json(run: dict) -> dict:
         ]
         sections.append({"key": key, "title": title, "items": items})
     return {
-        "edition_id": run["run_id"],
-        "generated_at": generated_at,
-        "mode": run.get("mode", "mock"),
-        "model": run.get("model", "mock"),
+        "edition_id": run["run_id"], "generated_at": generated_at,
+        "mode": run.get("mode", "mock"), "model": run.get("model", "mock"),
         "status": run.get("status", "completed"),
-        "stats": stats.model_dump(mode="json"),
-        "sections": sections,
+        "stop_reason": run.get("stop_reason") or stats.stop_reason,
+        "extraction_failures": run.get("extraction_failures", stats.extraction_failures),
+        "clusters_skipped": run.get("clusters_skipped", stats.clusters_skipped),
+        "stats": stats.model_dump(mode="json"), "sections": sections,
     }
 
 

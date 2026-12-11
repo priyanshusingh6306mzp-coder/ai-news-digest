@@ -56,6 +56,8 @@ def _merge_stats(ingest: RunStats, extract: RunStats, items_published: int = 0) 
         llm_latency_seconds=extract.llm_latency_seconds,
         estimated_cost_usd=extract.estimated_cost_usd,
         extraction_failures=extract.extraction_failures,
+        clusters_skipped=extract.clusters_skipped,
+        stop_reason=extract.stop_reason,
         items_irrelevant=extract.items_irrelevant,
         items_flagged=extract.items_flagged,
         budget_exhausted=extract.budget_exhausted,
@@ -115,7 +117,13 @@ def main() -> None:
     stats = result["stats"]
     total_items = sum(len(v) for v in result["items"].values())
     print(f"Saved run_id={result['run_id']} status={result['status']} items={total_items}")
-    print(f"Stats: fetched={stats.items_fetched} clusters={stats.clusters} cost=${stats.estimated_cost_usd:.6f}")
+    print(
+        f"Stats: fetched={stats.items_fetched} clusters={stats.clusters} "
+        f"failures={stats.extraction_failures} skipped={stats.clusters_skipped} "
+        f"cost=${stats.estimated_cost_usd:.6f}"
+    )
+    if result["stop_reason"]:
+        print(f"Stop reason: {result['stop_reason']}")
 
 
 if __name__ == "__main__":

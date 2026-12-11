@@ -19,6 +19,12 @@ class LLMUsage(BaseModel):
     output_tokens: int = 0
     latency_seconds: float = 0.0
     estimated_cost_usd: float = 0.0
+    provider_failed: bool = False
+
+
+def _is_model_output_error(exc: Exception) -> bool:
+    # Groq returns HTTP 400 containing "Failed to" when json_object output fails validation server-side.
+    return getattr(exc, "status_code", None) == 400 and "Failed to" in str(exc)
 
 
 def _strip_json_fence(text: str) -> str:
@@ -42,7 +48,15 @@ def run_extraction(
         try:
             response = client.complete(system, current_user, schema)
         except Exception as exc:
-            logger.warning("LLM client call failed on attempt %d: %s", attempt + 1, exc)
+            if _is_model_output_error(exc):
+                usage.calls += 1
+                if attempt > 0:
+                    usage.retries += 1
+                logger.warning("LLM rejected JSON output on attempt %d", attempt + 1)
+                current_user = f"{user}\n\nYour previous answer was invalid: {exc}. Return corrected JSON only."
+                continue
+            logger.warning("LLM client call failed on attempt %d: %s", attempt + 1, type(exc).__name__)
+            usage.provider_failed = True
             break
 
         usage.calls += 1

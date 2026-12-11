@@ -72,6 +72,9 @@ def create_app(
             "status": saved["status"],
             "mode": saved["mode"],
             "model": saved["model"],
+            "stop_reason": saved["stop_reason"],
+            "extraction_failures": saved["extraction_failures"],
+            "clusters_skipped": saved["clusters_skipped"],
             "stats": saved["stats"],
         })
 

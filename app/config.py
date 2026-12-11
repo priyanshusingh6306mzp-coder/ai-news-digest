@@ -22,6 +22,7 @@ _load_dotenv()
 MAX_ITEMS_PER_SOURCE = 25
 PREFILTER_MAX_AGE_HOURS = 168
 PREFILTER_MIN_CHARS = 100
+CONSECUTIVE_FAILURE_LIMIT = 5
 DB_PATH = Path(os.getenv("DB_PATH", "data/digest.db"))
 
 LLM_PROVIDER = os.getenv("LLM_PROVIDER", "groq")

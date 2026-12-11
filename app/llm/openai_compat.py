@@ -3,7 +3,7 @@ import logging
 import time
 from typing import Any
 
-from openai import APITimeoutError, APIStatusError, OpenAI, RateLimitError
+from openai import APIConnectionError, APITimeoutError, APIStatusError, OpenAI, RateLimitError
 
 from app.config import LLM_API_KEY, LLM_BASE_URL, LLM_MODEL, LLM_TPM_LIMIT
 from app.llm.base import LLMClient, LLMResponse
@@ -11,7 +11,7 @@ from app.llm.base import LLMClient, LLMResponse
 logger = logging.getLogger(__name__)
 
 _MAX_RETRIES = 2
-_BASE_BACKOFF_SECONDS = 0.5
+_RETRY_BACKOFFS = (2.0, 4.0)
 
 
 def _parse_retry_after(exc: RateLimitError, attempt: int) -> float:
@@ -22,7 +22,7 @@ def _parse_retry_after(exc: RateLimitError, attempt: int) -> float:
             return max(0.0, float(raw))
         except (TypeError, ValueError):
             pass
-    return _BASE_BACKOFF_SECONDS * (2 ** (attempt + 1))
+    return _RETRY_BACKOFFS[min(attempt, len(_RETRY_BACKOFFS) - 1)]
 
 
 class OpenAICompatClient(LLMClient):
@@ -89,23 +89,24 @@ class OpenAICompatClient(LLMClient):
                     output_tokens=out_tok,
                     latency_seconds=latency,
                 )
+            except (APITimeoutError, APIConnectionError, TimeoutError, ConnectionError) as exc:
+                if attempt >= _MAX_RETRIES:
+                    raise
+                delay = _RETRY_BACKOFFS[attempt]
+                logger.warning("LLM connection/timeout error (%s); retrying in %.1fs", type(exc).__name__, delay)
+                time.sleep(delay)
             except RateLimitError as exc:
                 if attempt >= _MAX_RETRIES:
                     raise
                 delay = _parse_retry_after(exc, attempt)
                 logger.warning("Rate limited (429); retrying in %.2fs", delay)
                 time.sleep(delay)
-            except APITimeoutError as exc:
-                if attempt >= _MAX_RETRIES:
-                    raise
-                delay = _BASE_BACKOFF_SECONDS * (2**attempt)
-                logger.warning("LLM timeout (%s); retrying in %.2fs", exc, delay)
-                time.sleep(delay)
             except APIStatusError as exc:
+                # Only 5xx is retried; 4xx (including Groq HTTP 400 "Failed to...") surfaces immediately.
                 if exc.status_code < 500 or attempt >= _MAX_RETRIES:
                     raise
-                delay = _BASE_BACKOFF_SECONDS * (2**attempt)
-                logger.warning("LLM HTTP %d; retrying in %.2fs", exc.status_code, delay)
+                delay = _RETRY_BACKOFFS[attempt]
+                logger.warning("LLM HTTP %d; retrying in %.1fs", exc.status_code, delay)
                 time.sleep(delay)
 
         raise RuntimeError("Unreachable retry exit")
