@@ -61,6 +61,7 @@
         <span>Kept: {{ edition.stats.clusters - edition.stats.clusters_prefiltered }}</span>
         <span>Calls: {{ edition.stats.llm_calls }}</span>
         <span>Flagged: {{ edition.stats.items_flagged }}</span>
+        <span>Spotlight dropped: {{ edition.stats.spotlight_dropped }}</span>
         <span>Extraction failures: {{ edition.stats.extraction_failures }}, skipped: {{ edition.stats.clusters_skipped }}</span>
         {% if edition.stop_reason %}<span class="badge warn">Stop reason: {{ edition.stop_reason }}</span>{% endif %}
         <span>Cost: ${{ '%.4f'|format(edition.stats.estimated_cost_usd) }}</span>

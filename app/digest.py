@@ -70,8 +70,8 @@ def render_markdown(run: dict) -> str:
         lines.append("> Mock data, not real extraction")
     stats_line = (
         f"Stats: fetched={stats.items_fetched}, merged={stats.duplicates_merged}, clusters_kept={clusters_kept}, "
-        f"published={stats.items_published}, flagged={stats.items_flagged}, Extraction failures: {failures}, "
-        f"skipped: {skipped}, tokens={tokens}, est_cost=${stats.estimated_cost_usd:.4f}"
+        f"published={stats.items_published}, flagged={stats.items_flagged}, spotlight_dropped={stats.spotlight_dropped}, "
+        f"Extraction failures: {failures}, skipped: {skipped}, tokens={tokens}, est_cost=${stats.estimated_cost_usd:.4f}"
     )
     if stop_reason:
         stats_line += f" | Stop reason: {stop_reason}"

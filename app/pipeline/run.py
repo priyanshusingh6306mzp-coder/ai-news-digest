@@ -59,6 +59,7 @@ def _merge_stats(ingest: RunStats, extract: RunStats, items_published: int = 0) 
         clusters_skipped=extract.clusters_skipped,
         stop_reason=extract.stop_reason,
         items_irrelevant=extract.items_irrelevant,
+        spotlight_dropped=extract.spotlight_dropped,
         items_flagged=extract.items_flagged,
         budget_exhausted=extract.budget_exhausted,
     )

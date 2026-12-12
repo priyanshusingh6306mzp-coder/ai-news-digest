@@ -3,7 +3,7 @@ import logging
 
 from pydantic import BaseModel
 
-from app.config import CONSECUTIVE_FAILURE_LIMIT, LLM_MAX_TOKENS_PER_RUN
+from app.config import CONSECUTIVE_FAILURE_LIMIT, LLM_MAX_TOKENS_PER_RUN, SPOTLIGHT_MIN_SOURCES
 from app.llm.base import LLMClient
 from app.llm.extract import run_extraction
 from app.llm.prompts import SYSTEM_PROMPT, build_user_message
@@ -78,6 +78,11 @@ def extract_all(
             consecutive_provider_failures = 0
             if not result.relevant or result.item is None:
                 stats.items_irrelevant += 1
+                continue
+            if result.item.section == "spotlight" and len(allowed_urls) < SPOTLIGHT_MIN_SOURCES:
+                # Spotlight is reserved for multi-source stories; drop single-source outputs before publishing.
+                stats.items_irrelevant += 1
+                stats.spotlight_dropped += 1
                 continue
 
             verified = verify_item(result.item, cluster)

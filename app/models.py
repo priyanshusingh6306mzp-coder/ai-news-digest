@@ -47,5 +47,6 @@ class RunStats(BaseModel):
     clusters_skipped: int = 0
     stop_reason: str = ""
     items_irrelevant: int = 0
+    spotlight_dropped: int = 0
     items_flagged: int = 0
     budget_exhausted: bool = False
