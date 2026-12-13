@@ -1,29 +1,30 @@
 {
-  "edition_id": "20261211T050130Z-87a38c",
-  "generated_at": "2026-12-11T05:01:30.956019+00:00",
+  "edition_id": "20261212T050927Z-c3b4d5",
+  "generated_at": "2026-12-12T05:09:27.807238+00:00",
   "mode": "live",
   "model": "openai/gpt-oss-20b",
   "status": "partial",
   "stop_reason": "",
-  "extraction_failures": 4,
+  "extraction_failures": 1,
   "clusters_skipped": 0,
   "stats": {
     "items_fetched": 73,
     "clusters": 68,
     "duplicates_merged": 5,
-    "clusters_prefiltered": 16,
-    "items_published": 11,
-    "llm_calls": 58,
-    "llm_retries": 7,
-    "llm_input_tokens": 58015,
-    "llm_output_tokens": 36779,
-    "llm_latency_seconds": 96.44497180003964,
-    "estimated_cost_usd": 0.02310299,
-    "extraction_failures": 4,
+    "clusters_prefiltered": 15,
+    "items_published": 8,
+    "llm_calls": 63,
+    "llm_retries": 10,
+    "llm_input_tokens": 64146,
+    "llm_output_tokens": 35473,
+    "llm_latency_seconds": 149.13548509974498,
+    "estimated_cost_usd": 0.023675099999999994,
+    "extraction_failures": 1,
     "clusters_skipped": 0,
     "stop_reason": "",
-    "items_irrelevant": 22,
-    "items_flagged": 5,
+    "items_irrelevant": 24,
+    "spotlight_dropped": 1,
+    "items_flagged": 4,
     "budget_exhausted": false
   },
   "sections": [
@@ -33,110 +34,99 @@
       "items": [
         {
           "source_urls": [
-            "https://inc42.com/buzz/ninjacart-raises-6-mn-from-flipkart-at-700-mn-valuation",
-            "https://yourstory.com/2026/12/flipkart-to-invest-rs-5728-cr-in-ninjacart-at-usd-700m-valuation"
+            "https://inc42.com/buzz/prism-ipo-issue-subscribed-20-on-day-1-so-far",
+            "https://yourstory.com/2026/12/oyo-ipo-subscribed-40-on-day-one-of-bidding"
           ],
-          "evidence_span": "Flipkart is set to double down on agritech soonicorn Ninjacart, investing \u20b957.3 Cr ($6.2 Mn) in the startup\u2019s ongoing Series D round",
+          "evidence_span": "Oyo IPO subscribed 40% on day one of bidding",
           "confidence": 0.95,
           "needs_review": false,
           "review_reasons": [],
           "section": "fundraising",
-          "company": "Ninjacart",
-          "round": "Series D",
-          "amount": "\u20b957.3 Cr ($6.2 Mn)",
-          "investors": [
-            "Flipkart"
-          ],
-          "summary": "Flipkart invests \u20b957.3 Cr ($6.2 Mn) in Ninjacart\u2019s ongoing Series D round, valuing the company at $700\u202fmillion post\u2011money.",
-          "score": 7.219948663274234
-        },
-        {
-          "source_urls": [
-            "https://inc42.com/buzz/oolka-secures-45-mn-to-expand-ai-led-credit-and-personal-finance-services",
-            "https://yourstory.com/2026/12/oolka-raises-45-million-series-b-led-by-bessemer-venture-partners"
-          ],
-          "evidence_span": "Oolka has raised $45 Mn (about \u20b9415 Cr) in a Series B funding round led by Bessemer Venture Partners",
-          "confidence": 0.98,
-          "needs_review": false,
-          "review_reasons": [],
-          "section": "fundraising",
-          "company": "Oolka",
-          "round": "Series B",
-          "amount": "$45 Mn",
-          "investors": [
-            "Bessemer Venture Partners",
-            "Prosus Ventures",
-            "Accel",
-            "Lightspeed",
-            "Z47"
-          ],
-          "summary": "Oolka raised $45 Mn in a Series B funding round led by Bessemer Venture Partners, with participation from Prosus Ventures and existing investors Accel, Lightspeed, and Z47.",
-          "score": 6.655885519468044
-        },
-        {
-          "source_urls": [
-            "https://techcrunch.com/2026/12/10/runlayer-nabs-90m-from-iconiq-satya-nadella-and-mustafa-suleyman"
-          ],
-          "evidence_span": "Runlayer nabs $90M from Iconiq, Satya Nadella, and Mustafa Suleyman",
-          "confidence": 0.9,
-          "needs_review": false,
-          "review_reasons": [],
-          "section": "fundraising",
-          "company": "Runlayer",
-          "round": null,
-          "amount": "$90M",
-          "investors": [
-            "Iconiq",
-            "Satya Nadella",
-            "Mustafa Suleyman"
-          ],
-          "summary": "Runlayer raised $90M in a preemptive round led by Iconiq, Satya Nadella, and Mustafa Suleyman.",
-          "score": 5.615269555802918
-        },
-        {
-          "source_urls": [
-            "https://inc42.com/buzz/ipo-bound-atomberg-nets-%e2%82%b9596-cr-from-anchor-investors"
-          ],
-          "evidence_span": "Atomberg Technologies has raised \u20b9596.4 Cr from anchor investors",
-          "confidence": 0.9,
-          "needs_review": false,
-          "review_reasons": [],
-          "section": "fundraising",
-          "company": "Atomberg Technologies",
-          "round": "anchor investors",
-          "amount": "\u20b9596.4 Cr",
-          "investors": [
-            "SBI",
-            "ICICI Prudential",
-            "HDFC Mutual Fund",
-            "Kotak Mahindra",
-            "Motilal Oswal Multi-Cap Fund",
-            "Bajaj Finserv",
-            "BlackRock",
-            "Fidelity",
-            "Edelweiss",
-            "Invesco",
-            "Susquehanna",
-            "DSP India"
-          ],
-          "summary": "Atomberg Technologies raised \u20b9596.4 Cr from anchor investors ahead of its IPO.",
-          "score": 5.355722552814308
-        },
-        {
-          "source_urls": [
-            "https://techcrunch.com/2026/12/10/sunflowers-ai-email-app-is-designed-to-make-your-inbox-a-calmer-place"
-          ],
-          "evidence_span": "With $4.2 million in seed funding, Sunflower uses AI",
-          "confidence": 0.95,
-          "needs_review": false,
-          "review_reasons": [],
-          "section": "fundraising",
-          "company": "Sunflower",
-          "round": "seed",
-          "amount": "$4.2 million",
+          "company": "Oravel Stays",
+          "round": "IPO",
+          "amount": "\u20b93,350 crore",
           "investors": [],
-          "summary": "Sunflower raised $4.2 million in seed funding.",
-          "score": 5.255651696972542
+          "summary": "Oyo's IPO was subscribed 40% on day one of bidding.",
+          "score": 7.15825939588166
+        },
+        {
+          "source_urls": [
+            "https://inc42.com/buzz/wealthtech-startup-zfunds-raises-%e2%82%b950-cr-to-scale-ai-tools-add-insurance",
+            "https://yourstory.com/2026/12/zfunds-raises-rs-50-crore-led-by-elevation-capital"
+          ],
+          "evidence_span": "Wealthtech startup ZFunds has raised \u20b950 Cr (about $5.4 Mn) in a Series A funding round led by existing investor Elevation Capital",
+          "confidence": 0.95,
+          "needs_review": false,
+          "review_reasons": [],
+          "section": "fundraising",
+          "company": "ZFunds",
+          "round": "Series A",
+          "amount": "\u20b950 Cr",
+          "investors": [
+            "Elevation Capital",
+            "PB Fintech chairman and group CEO Yashish Dahiya",
+            "ZFunds\u2019 wealth management partners"
+          ],
+          "summary": "ZFunds raised \u20b950 Cr in a Series A round led by Elevation Capital with participation from PB Fintech chairman Yashish Dahiya and its wealth\u2011management partners, to scale its AI tools and expand into insurance and PMS services.",
+          "score": 6.841895339278688
+        },
+        {
+          "source_urls": [
+            "https://inc42.com/buzz/sachin-bansals-navi-files-drhp-for-%e2%82%b93000-cr-ipo",
+            "https://yourstory.com/2026/12/sachin-bansals-navi-files-drhp-for-rs-3000-cr-ipo"
+          ],
+          "evidence_span": "Navi has filed its DRHP with SEBI for a \u20b93,000 Cr IPO.",
+          "confidence": 0.95,
+          "needs_review": false,
+          "review_reasons": [],
+          "section": "fundraising",
+          "company": "Navi",
+          "round": "IPO",
+          "amount": "\u20b93,000 Cr",
+          "investors": [],
+          "summary": "Navi filed its DRHP with SEBI for a \u20b93,000 Cr IPO, potentially raising up to \u20b9600 Cr through a pre\u2011IPO placement.",
+          "score": 6.821912096996293
+        },
+        {
+          "source_urls": [
+            "https://inc42.com/buzz/banking-infrastructure-startup-tbx-raises-30-mn-to-expand-into-middle-east-us",
+            "https://yourstory.com/2026/12/fintech-startup-tbx-raises-30m-in-series-c-round-led-by-unbound"
+          ],
+          "evidence_span": "TBX has raised $30 Mn (about \u20b9279 Cr) in a Series C funding round led by Unbound",
+          "confidence": 0.98,
+          "needs_review": true,
+          "review_reasons": [
+            "evidence not found in source"
+          ],
+          "section": "fundraising",
+          "company": "TBX",
+          "round": "Series C",
+          "amount": "$30 Mn",
+          "investors": [
+            "Unbound",
+            "Arkam Ventures",
+            "Bessemer Venture Partners",
+            "Fundamentum Partnership",
+            "GMO Venture Partners"
+          ],
+          "summary": "TBX raised $30 Mn in a Series C round led by Unbound, with participation from existing investors Arkam Ventures, Bessemer Venture Partners, Fundamentum Partnership, and GMO Venture Partners.",
+          "score": 5.321374459227142
+        },
+        {
+          "source_urls": [
+            "https://inc42.com/buzz/fibe-ipo-subscribed-33-on-day-2-so-far-qib-quota-fully-booked"
+          ],
+          "evidence_span": "Fibe\u2019s IPO was subscribed 38% at the end of the second day of bidding",
+          "confidence": 0.9,
+          "needs_review": false,
+          "review_reasons": [],
+          "section": "fundraising",
+          "company": "Fibe",
+          "round": "IPO",
+          "amount": "5.65 Cr shares on offer",
+          "investors": [],
+          "summary": "Fibe\u2019s IPO was subscribed 38% at the end of the second day of bidding, with QIBs leading demand.",
+          "score": 5.185356369566375
         }
       ]
     },
@@ -146,19 +136,48 @@
       "items": [
         {
           "source_urls": [
-            "https://inc42.com/buzz/physicswallah-appoints-former-atlassian-executive-puneet-kala-as-cto",
-            "https://yourstory.com/2026/12/physicswallah-appoints-puneet-kala-as-cto"
+            "https://yourstory.com/2026/12/confirmtkt-founders-to-bootstrap-new-venture-outside-travel-after-ixigo-exit"
           ],
-          "evidence_span": "PhysicsWallah (PW) has appointed Puneet Kala as chief technology officer",
+          "evidence_span": "Kotha said he and Vaidya are stepping down as CEO and COO, respectively, of ixigo\u2019s train ticketing business and ConfirmTkt.",
+          "confidence": 0.9,
+          "needs_review": false,
+          "review_reasons": [],
+          "section": "talent_move",
+          "person": "Dinesh Kumar Kotha and Sripad Vaidya",
+          "previous_role": "CEO and COO of ixigo\u2019s train ticketing business and ConfirmTkt",
+          "new_role": "Founder of a new venture outside the travel sector",
+          "summary": "Kotha and Vaidya are stepping down as CEO and COO of ixigo\u2019s train ticketing business and ConfirmTkt to bootstrap a new venture outside the travel sector.",
+          "score": 5.000343323200316
+        },
+        {
+          "source_urls": [
+            "https://yourstory.com/2026/12/nvidia-colette-kress-leads-executive-stock-awards-with-35-million-in-target-value"
+          ],
+          "evidence_span": "NVIDIA chief financial officer Colette Kress received 209,946 restricted stock units (RSUs), worth an estimated $26.36 million",
+          "confidence": 0.9,
+          "needs_review": false,
+          "review_reasons": [],
+          "section": "talent_move",
+          "person": "Colette Kress",
+          "previous_role": "Chief Financial Officer",
+          "new_role": "Interim Chief Executive Officer",
+          "summary": "NVIDIA CFO Colette Kress received 209,946 RSUs worth $26.36M and a $20M RSU award for interim CEO duties, totaling $35M target value, plus a $250k cash stipend.",
+          "score": 4.759666457112789
+        },
+        {
+          "source_urls": [
+            "https://yourstory.com/2026/12/smallest-ai-sees-20x-revenue-growth-names-anant-singh-third-co-founder-"
+          ],
+          "evidence_span": "Smallest AI is strengthening its founding team as it looks to scale its enterprise business. The San Francisco-headquartered voice AI company, which has an engineering hub in Bengaluru, has named Anant Singh its third co-founder and Chief Revenue Officer (CRO).",
           "confidence": 0.95,
           "needs_review": false,
           "review_reasons": [],
           "section": "talent_move",
-          "person": "Puneet Kala",
-          "previous_role": "former Atlassian executive",
-          "new_role": "Chief Technology Officer at PhysicsWallah",
-          "summary": "PhysicsWallah appointed Puneet Kala as CTO to lead its technology strategy, platforms, and engineering, leveraging his AI experience.",
-          "score": 6.59520132211354
+          "person": "Anant Singh",
+          "previous_role": null,
+          "new_role": "Chief Revenue Officer (CRO) and third co-founder",
+          "summary": "Smallest AI named Anant Singh its third co-founder and Chief Revenue Officer, expanding its founding team as it scales its enterprise voice AI business.",
+          "score": 4.74044816589655
         }
       ]
     },
@@ -170,78 +189,7 @@
     {
       "key": "spotlight",
       "title": "Company Spotlight",
-      "items": [
-        {
-          "source_urls": [
-            "https://yourstory.com/2026/12/parkobot-rent-private-parking-spaces-robotic-barrier-app-kolkata"
-          ],
-          "evidence_span": "Parkobot is tackling urban parking problems by monetising unused private spaces",
-          "confidence": 0.8,
-          "needs_review": false,
-          "review_reasons": [],
-          "section": "spotlight",
-          "company": "Parkobot",
-          "what_they_do": "Monetises unused private parking spaces via a robotic barrier app.",
-          "why_it_matters": "Addresses urban parking congestion and provides a new revenue stream for private space owners.",
-          "score": 5.292410963396501
-        },
-        {
-          "source_urls": [
-            "https://inc42.com/buzz/perfora-narrows-fy26-loss-by-33-yoy-to-%e2%82%b97-cr-revenue-jumps-25"
-          ],
-          "evidence_span": "Perfora\u2019s net loss narrowed 32.9% to \u20b97 Cr in FY26 from \u20b910.4 Cr in FY25",
-          "confidence": 0.9,
-          "needs_review": false,
-          "review_reasons": [],
-          "section": "spotlight",
-          "company": "Perfora",
-          "what_they_do": "D2C oral care startup selling dental and oral care products including electric toothbrushes, mouthwash, flossers, and whitening pens.",
-          "why_it_matters": "Highlights narrowing loss, revenue growth, and investor backing, indicating market traction and potential for future growth.",
-          "score": 4.7724222645917225
-        },
-        {
-          "source_urls": [
-            "https://inc42.com/buzz/fireflies-ai-eyes-cheaper-india-subscriptions-recorder-preorders-to-open-in-jan"
-          ],
-          "evidence_span": "Fireflies.ai will open preorders for its hardware recorder, Fly, next month",
-          "confidence": 0.9,
-          "needs_review": false,
-          "review_reasons": [],
-          "section": "spotlight",
-          "company": "Fireflies.ai",
-          "what_they_do": "AI-powered meeting assistant startup offering transcription, AI assistant Fred, and a hardware recorder Fly.",
-          "why_it_matters": "Expanding into hardware to meet customer demand for integrated recording and transcription, enhancing its agentic capabilities.",
-          "score": 4.66561411771156
-        },
-        {
-          "source_urls": [
-            "https://inc42.com/buzz/kwality-walls-to-acquire-majority-stake-in-go-zero"
-          ],
-          "evidence_span": "Ice cream maker Kwality Wall\u2019s (India) is in advanced talks to acquire a majority stake in homegrown ice cream brand Go Zero",
-          "confidence": 0.8,
-          "needs_review": false,
-          "review_reasons": [],
-          "section": "spotlight",
-          "company": "Go Zero",
-          "what_they_do": "Zero-sugar, high-protein, low-calorie ice creams",
-          "why_it_matters": "Acquisition by Kwality Wall\u2019s could expand Go Zero's distribution and manufacturing capabilities.",
-          "score": 4.472213517018334
-        },
-        {
-          "source_urls": [
-            "https://yourstory.com/2026/12/amazon-bets-on-ai-exports-and-rail-as-it-outlines-india-push-at-smbhav-2026"
-          ],
-          "evidence_span": "Amazon has launched a new AI tool for sellers, brought its Alexa-powered shopping assistant to India and signed an agreement with Indian Railways",
-          "confidence": 0.9,
-          "needs_review": false,
-          "review_reasons": [],
-          "section": "spotlight",
-          "company": "Amazon",
-          "what_they_do": "Amazon launched a new AI tool for sellers, introduced Alexa for Shopping on Amazon.in, and signed an agreement with Indian Railways to expand rail logistics.",
-          "why_it_matters": "These initiatives aim to boost e-commerce efficiency, expand export capabilities, and enhance logistics infrastructure in India, supporting the government's $100B textile export goal and Amazon's $48B investment plan.",
-          "score": 4.369719592548017
-        }
-      ]
+      "items": []
     }
   ]
 }

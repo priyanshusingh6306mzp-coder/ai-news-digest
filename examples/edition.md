@@ -1,61 +1,50 @@
 # AI News Digest
-Generated: 2026-12-11 05:01:30 UTC | Mode: live (openai/gpt-oss-20b) | Status: partial
-Stats: fetched=73, merged=5, clusters_kept=52, published=11, flagged=5, Extraction failures: 4, skipped: 0, tokens=94794, est_cost=$0.0231
+Generated: 2026-12-12 05:09:27 UTC | Mode: live (openai/gpt-oss-20b) | Status: partial
+Stats: fetched=73, merged=5, clusters_kept=53, published=8, flagged=4, spotlight_dropped=1, Extraction failures: 1, skipped: 0, tokens=99619, est_cost=$0.0237
 
 ## Fundraising
-### Ninjacart (Series D, ₹57.3 Cr ($6.2 Mn)) (score: 7.22)
-- Summary: Flipkart invests ₹57.3 Cr ($6.2 Mn) in Ninjacart’s ongoing Series D round, valuing the company at $700 million post‑money.
-- Round/Amount: Series D | ₹57.3 Cr ($6.2 Mn)
-- Investors: Flipkart
-- Sources: [Source 1](https://inc42.com/buzz/ninjacart-raises-6-mn-from-flipkart-at-700-mn-valuation) | [Source 2](https://yourstory.com/2026/12/flipkart-to-invest-rs-5728-cr-in-ninjacart-at-usd-700m-valuation)
-### Oolka (Series B, $45 Mn) (score: 6.66)
-- Summary: Oolka raised $45 Mn in a Series B funding round led by Bessemer Venture Partners, with participation from Prosus Ventures and existing investors Accel, Lightspeed, and Z47.
-- Round/Amount: Series B | $45 Mn
-- Investors: Bessemer Venture Partners, Prosus Ventures, Accel, Lightspeed, Z47
-- Sources: [Source 1](https://inc42.com/buzz/oolka-secures-45-mn-to-expand-ai-led-credit-and-personal-finance-services) | [Source 2](https://yourstory.com/2026/12/oolka-raises-45-million-series-b-led-by-bessemer-venture-partners)
-### Runlayer ($90M) (score: 5.62)
-- Summary: Runlayer raised $90M in a preemptive round led by Iconiq, Satya Nadella, and Mustafa Suleyman.
-- Round/Amount: N/A | $90M
-- Investors: Iconiq, Satya Nadella, Mustafa Suleyman
-- Sources: [Source 1](https://techcrunch.com/2026/12/10/runlayer-nabs-90m-from-iconiq-satya-nadella-and-mustafa-suleyman)
-### Atomberg Technologies (anchor investors, ₹596.4 Cr) (score: 5.36)
-- Summary: Atomberg Technologies raised ₹596.4 Cr from anchor investors ahead of its IPO.
-- Round/Amount: anchor investors | ₹596.4 Cr
-- Investors: SBI, ICICI Prudential, HDFC Mutual Fund, Kotak Mahindra, Motilal Oswal Multi-Cap Fund, Bajaj Finserv, BlackRock, Fidelity, Edelweiss, Invesco, Susquehanna, DSP India
-- Sources: [Source 1](https://inc42.com/buzz/ipo-bound-atomberg-nets-%e2%82%b9596-cr-from-anchor-investors)
-### Sunflower (seed, $4.2 million) (score: 5.26)
-- Summary: Sunflower raised $4.2 million in seed funding.
-- Round/Amount: seed | $4.2 million
-- Sources: [Source 1](https://techcrunch.com/2026/12/10/sunflowers-ai-email-app-is-designed-to-make-your-inbox-a-calmer-place)
+### Oravel Stays (IPO, ₹3,350 crore) (score: 7.16)
+- Summary: Oyo's IPO was subscribed 40% on day one of bidding.
+- Round/Amount: IPO | ₹3,350 crore
+- Sources: [Source 1](https://inc42.com/buzz/prism-ipo-issue-subscribed-20-on-day-1-so-far) | [Source 2](https://yourstory.com/2026/12/oyo-ipo-subscribed-40-on-day-one-of-bidding)
+### ZFunds (Series A, ₹50 Cr) (score: 6.84)
+- Summary: ZFunds raised ₹50 Cr in a Series A round led by Elevation Capital with participation from PB Fintech chairman Yashish Dahiya and its wealth‑management partners, to scale its AI tools and expand into insurance and PMS services.
+- Round/Amount: Series A | ₹50 Cr
+- Investors: Elevation Capital, PB Fintech chairman and group CEO Yashish Dahiya, ZFunds’ wealth management partners
+- Sources: [Source 1](https://inc42.com/buzz/wealthtech-startup-zfunds-raises-%e2%82%b950-cr-to-scale-ai-tools-add-insurance) | [Source 2](https://yourstory.com/2026/12/zfunds-raises-rs-50-crore-led-by-elevation-capital)
+### Navi (IPO, ₹3,000 Cr) (score: 6.82)
+- Summary: Navi filed its DRHP with SEBI for a ₹3,000 Cr IPO, potentially raising up to ₹600 Cr through a pre‑IPO placement.
+- Round/Amount: IPO | ₹3,000 Cr
+- Sources: [Source 1](https://inc42.com/buzz/sachin-bansals-navi-files-drhp-for-%e2%82%b93000-cr-ipo) | [Source 2](https://yourstory.com/2026/12/sachin-bansals-navi-files-drhp-for-rs-3000-cr-ipo)
+### TBX (Series C, $30 Mn) (score: 5.32)
+- Summary: TBX raised $30 Mn in a Series C round led by Unbound, with participation from existing investors Arkam Ventures, Bessemer Venture Partners, Fundamentum Partnership, and GMO Venture Partners.
+- Round/Amount: Series C | $30 Mn
+- Investors: Unbound, Arkam Ventures, Bessemer Venture Partners, Fundamentum Partnership, GMO Venture Partners
+- Needs review: evidence not found in source
+- Sources: [Source 1](https://inc42.com/buzz/banking-infrastructure-startup-tbx-raises-30-mn-to-expand-into-middle-east-us) | [Source 2](https://yourstory.com/2026/12/fintech-startup-tbx-raises-30m-in-series-c-round-led-by-unbound)
+### Fibe (IPO, 5.65 Cr shares on offer) (score: 5.19)
+- Summary: Fibe’s IPO was subscribed 38% at the end of the second day of bidding, with QIBs leading demand.
+- Round/Amount: IPO | 5.65 Cr shares on offer
+- Sources: [Source 1](https://inc42.com/buzz/fibe-ipo-subscribed-33-on-day-2-so-far-qib-quota-fully-booked)
 
 ## Talent and Leadership Moves
-### Puneet Kala — Chief Technology Officer at PhysicsWallah (score: 6.60)
-- New role: Chief Technology Officer at PhysicsWallah
-- Previous role: former Atlassian executive
-- Summary: PhysicsWallah appointed Puneet Kala as CTO to lead its technology strategy, platforms, and engineering, leveraging his AI experience.
-- Sources: [Source 1](https://inc42.com/buzz/physicswallah-appoints-former-atlassian-executive-puneet-kala-as-cto) | [Source 2](https://yourstory.com/2026/12/physicswallah-appoints-puneet-kala-as-cto)
+### Dinesh Kumar Kotha and Sripad Vaidya — Founder of a new venture outside the travel sector (score: 5.00)
+- New role: Founder of a new venture outside the travel sector
+- Previous role: CEO and COO of ixigo’s train ticketing business and ConfirmTkt
+- Summary: Kotha and Vaidya are stepping down as CEO and COO of ixigo’s train ticketing business and ConfirmTkt to bootstrap a new venture outside the travel sector.
+- Sources: [Source 1](https://yourstory.com/2026/12/confirmtkt-founders-to-bootstrap-new-venture-outside-travel-after-ixigo-exit)
+### Colette Kress — Interim Chief Executive Officer (score: 4.76)
+- New role: Interim Chief Executive Officer
+- Previous role: Chief Financial Officer
+- Summary: NVIDIA CFO Colette Kress received 209,946 RSUs worth $26.36M and a $20M RSU award for interim CEO duties, totaling $35M target value, plus a $250k cash stipend.
+- Sources: [Source 1](https://yourstory.com/2026/12/nvidia-colette-kress-leads-executive-stock-awards-with-35-million-in-target-value)
+### Anant Singh — Chief Revenue Officer (CRO) and third co-founder (score: 4.74)
+- New role: Chief Revenue Officer (CRO) and third co-founder
+- Summary: Smallest AI named Anant Singh its third co-founder and Chief Revenue Officer, expanding its founding team as it scales its enterprise voice AI business.
+- Sources: [Source 1](https://yourstory.com/2026/12/smallest-ai-sees-20x-revenue-growth-names-anant-singh-third-co-founder-)
 
 ## Startups Hiring
 No qualifying items this edition.
 
 ## Company Spotlight
-### Parkobot (score: 5.29)
-- What they do: Monetises unused private parking spaces via a robotic barrier app.
-- Why it matters: Addresses urban parking congestion and provides a new revenue stream for private space owners.
-- Sources: [Source 1](https://yourstory.com/2026/12/parkobot-rent-private-parking-spaces-robotic-barrier-app-kolkata)
-### Perfora (score: 4.77)
-- What they do: D2C oral care startup selling dental and oral care products including electric toothbrushes, mouthwash, flossers, and whitening pens.
-- Why it matters: Highlights narrowing loss, revenue growth, and investor backing, indicating market traction and potential for future growth.
-- Sources: [Source 1](https://inc42.com/buzz/perfora-narrows-fy26-loss-by-33-yoy-to-%e2%82%b97-cr-revenue-jumps-25)
-### Fireflies.ai (score: 4.67)
-- What they do: AI-powered meeting assistant startup offering transcription, AI assistant Fred, and a hardware recorder Fly.
-- Why it matters: Expanding into hardware to meet customer demand for integrated recording and transcription, enhancing its agentic capabilities.
-- Sources: [Source 1](https://inc42.com/buzz/fireflies-ai-eyes-cheaper-india-subscriptions-recorder-preorders-to-open-in-jan)
-### Go Zero (score: 4.47)
-- What they do: Zero-sugar, high-protein, low-calorie ice creams
-- Why it matters: Acquisition by Kwality Wall’s could expand Go Zero's distribution and manufacturing capabilities.
-- Sources: [Source 1](https://inc42.com/buzz/kwality-walls-to-acquire-majority-stake-in-go-zero)
-### Amazon (score: 4.37)
-- What they do: Amazon launched a new AI tool for sellers, introduced Alexa for Shopping on Amazon.in, and signed an agreement with Indian Railways to expand rail logistics.
-- Why it matters: These initiatives aim to boost e-commerce efficiency, expand export capabilities, and enhance logistics infrastructure in India, supporting the government's $100B textile export goal and Amazon's $48B investment plan.
-- Sources: [Source 1](https://yourstory.com/2026/12/amazon-bets-on-ai-exports-and-rail-as-it-outlines-india-push-at-smbhav-2026)
+No qualifying items this edition.

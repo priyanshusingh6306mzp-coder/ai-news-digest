@@ -1,148 +1,81 @@
-# AI News Digest
+AI News Digest
 
-Automated tech and startup news pipeline that ingests multi-source feeds, deduplicates overlapping coverage into story clusters, extracts structured facts with an LLM, verifies claims against source text, and serves the ranked edition via FastAPI and SQLite.
+Evidence-first tech and startup news pipeline built for the 2-a-hiring AI Engineer trial. It collects news from four sources, merges duplicate stories, extracts structured items with an LLM, checks every claim against the source text, and serves the latest edition through FastAPI and SQLite.
 
-**Design principle:** the LLM *extracts*, plain Python *verifies*. Every item carries its source URLs and a verbatim evidence quote, and a deterministic checker flags anything the source text does not support.
+Demo video: https://youtu.be/oJoxU5wTK0o
 
-**Tested with:** Python 3.14, with versions pinned in `requirements.txt`. The test suite (92 tests) runs offline with no API key.
+The design rule: the LLM understands the text, plain code verifies it. Verification only flags problems; it never edits the model's output.
 
-## Overview
-
-- **Sources:** TechCrunch Startups (RSS), Inc42 (RSS), YourStory (RSS), and YC Blog (HTML listing + article scraping via `trafilatura`).
-- **4 Digest Sections:** `Fundraising`, `Talent and Leadership Moves`, `Startups Hiring`, and `Company Spotlight` (strict Pydantic v2 schemas).
-- **Grounding & Ranking:** Deterministic source verification flags ungrounded quotes, amounts, names, investors, or URLs (`needs_review=True`) without mutating model output, then ranks stories by source count (`2.0`), 48h recency decay (`3.0` max), category weight, and a `-1.5` review penalty.
-
-## Pipeline Architecture
-
-1. **Ingest (`app/pipeline/ingest.py`):** Fetch up to 25 items/source with retry/timeout isolation (`10s` timeout, up to 3 attempts on timeout/5xx).
-2. **Dedup (`app/processing/`):** Normalize URLs and cluster events via batch TF-IDF cosine similarity (`0.55` threshold), `+0.15` shared-amount bonus, `+0.25` gated title boost, and roundup isolation.
-3. **Prefilter (`app/prefilter.py`):** Drop roundups, items under 100 chars (`title + clean_text`), and stories older than 168h (undated kept).
-4. **Extract (`app/llm/`):** Wrap untrusted article text in `<article_content>` tags (closing tags inside the text are escaped), validate strict JSON against Pydantic + cluster URLs, and retry once with validation feedback on failure. One failing cluster never stops the run.
-5. **Verify (`app/verify.py`):** Check `source_urls`, normalized verbatim `evidence_span`, normalized amounts, word-boundary company/person/investor names, and hiring apply URLs. See the table below.
-6. **Rank (`app/rank.py`):** Score and rank stories into the four digest sections. Flagged stories are kept but penalized and shown with a `Needs review` badge.
-7. **Store (`app/storage/db.py`):** Persist runs, mode/model metadata, and items atomically in SQLite (`DigestStore`) with idempotent upserts (`UNIQUE(run_id, cluster_id)`).
-8. **Export & Serve (`app/digest.py`, `app/api/main.py`):** Render deterministic Markdown/JSON editions (`edition.md`, `edition.json`) and serve the dark-mode UI and HTTP endpoints.
-
-## What the verifier checks
-
-The verifier never edits a value; it only sets `needs_review` and records a reason.
-
-| Check | What must hold |
-| --- | --- |
-| Source URLs | Every `source_url` belongs to the story's cluster (URLs normalized first) |
-| Evidence quote | `evidence_span` (min. 15 chars) appears in the cluster text after normalizing case, whitespace, quotes and dashes |
-| Amount | The normalized amount (for example `$45M`, `Rs 201 Cr`) matches an amount found in the source text |
-| Names | Company, person and each investor appear in the text, matched on word boundaries (so "Ola" does not match "Motorola") |
-| Apply URL | A hiring `apply_or_source_url`, when set, is a cluster URL or appears in the text |
-
-## Project structure
-
-```text
-app/
-  api/main.py        FastAPI app and endpoints
-  llm/               prompts, client, extraction loop, cost estimate
-  pipeline/          ingestion and run orchestration
-  processing/        URL normalization, clustering
-  storage/db.py      SQLite store
-  digest.py          Markdown/JSON edition export
-  prefilter.py       pre-LLM filtering
-  rank.py            scoring and ranking
-  verify.py          deterministic grounding checks
-examples/            sample edition.md / edition.json and snapshot samples
-scripts/             dry-run estimator and helper scripts
-tests/               offline tests (mocked LLM, saved fixtures)
-DECISIONS.md         architectural decision log
-SPEC.md              task specification
-```
-
-## Quickstart (Windows PowerShell)
-
-```powershell
+Overview
+Sources: TechCrunch Startups, Inc42 and YourStory (RSS), plus the Y Combinator blog (HTML listing and article pages, text extracted with trafilatura).
+Sections: Fundraising, Talent and Leadership Moves, Startups Hiring, Company Spotlight (strict Pydantic schemas, discriminated on section).
+Outputs: edition.md, edition.json, a SQLite run store, a dark-mode HTML page and JSON endpoints.
+Tested offline: 99 tests run with no API key and no network (saved RSS/HTML fixtures and a mocked LLM).
+Pipeline
+Ingest (app/connectors/, app/pipeline/ingest.py): up to 25 items per source; shared downloader with a 10s timeout and 3 attempts on timeouts and 5xx; a failing source is logged and skipped.
+Dedup (app/processing/): normalize URLs (tracking parameters removed), then cluster with TF-IDF cosine similarity on title plus the first 1000 characters, fitted on the whole batch. Threshold 0.55, +0.15 for a shared money amount, +0.25 title boost (title overlap >= 0.30 and base >= 0.30), union-find grouping. Roundup posts never merge, and two articles from the same outlet never merge (D55).
+Prefilter (app/prefilter.py): drop roundups, items under 100 characters (title plus text) and stories older than 168 hours; undated stories are kept.
+Extract (app/llm/): one LLM call per kept cluster, temperature 0, JSON mode. Article text is wrapped in <article_content> tags and treated as untrusted data. Output is validated against the schema and the cluster's own URLs; one retry feeds the validation error back to the model.
+Verify (app/verify.py): source URLs belong to the cluster, the verbatim evidence_span appears in the text, amounts, company, person and investor names are found in the source. Any failure sets needs_review with a reason.
+Rank (app/rank.py): 2.0 * sources + 3.0 * exp(-age_h / 48) + category weight - 1.5 if flagged, top 5 per section. Company Spotlight needs 2 or more sources (D56).
+Store (app/storage/db.py): runs and items in SQLite with idempotent upserts.
+Serve (app/digest.py, app/api/main.py): Markdown and JSON editions, HTML page, API.
+Quickstart (Windows PowerShell)
+powershell
 python -m venv .venv
-.venv\Scripts\python.exe -m pip install -r requirements.txt
-Copy-Item .env.example .env
-```
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env                    # add LLM_API_KEY only for live runs
+python -m pytest -q                            # offline, no key needed
+python -m scripts.dry_run_extract              # token and cost estimate, no LLM calls
+python -m app.pipeline.run                     # mock edition saved to data/digest.db
+python -m app.pipeline.run --live --limit 5    # live extraction (needs LLM_API_KEY)
+python -m app.digest --out examples            # export latest run to edition.md and edition.json
+python -m uvicorn app.api.main:app --reload    # UI at http://127.0.0.1:8000/  docs at /docs
 
-Run `pytest` offline (no API key required):
+Notes: scripts.dry_run_extract reads data/snapshot.json when present, otherwise the committed examples/snapshot_sample.json with a pinned clock. Set $env:PYTHONUTF8 = "1" before piping script output on Windows. python -m app.digest --out examples overwrites the committed sample, so use another folder for experiments.
 
-```powershell
-.venv\Scripts\python.exe -m pytest -v -W error::ResourceWarning
-```
+API
+GET / HTML edition with mode badge, run stats and Needs review badges.
+POST /editions/generate optional JSON body {"live": false, "limit": null} (also accepted as query parameters). Runs the pipeline, saves the run, writes data/edition.md and data/edition.json. limit of 0 or null means no limit; a live request without a limit defaults to 10 clusters; live=true without LLM_API_KEY returns 400.
+GET /editions/latest latest edition JSON (404 when none exists).
+GET /editions/latest.md latest edition as text/markdown.
+Aliases: GET /api/digest/latest, GET /api/runs, POST /api/runs.
+Mock vs live mode
+Mock runs the full pipeline with a stub LLM and needs no key. It exists to exercise the pipeline and API offline, so its editions can be sparse or empty. Every mock edition shows "Mock data, not real extraction" and "mode": "mock" in JSON.
+Live runs against an OpenAI-compatible endpoint (Groq, openai/gpt-oss-20b) and records the model name. The files in examples/edition.* come from a live run.
+Configuration (app/config.py, matching .env.example)
+Variable	Default	Meaning
+DB_PATH	data/digest.db	SQLite file
+LLM_PROVIDER	groq	provider label
+LLM_BASE_URL	https://api.groq.com/openai/v1	OpenAI-compatible base URL
+LLM_MODEL	openai/gpt-oss-20b	model name
+LLM_API_KEY	(empty)	required for live runs
+LLM_TPM_LIMIT	8000	sliding-window tokens-per-minute throttle
+LLM_MAX_TOKENS_PER_RUN	100000	per-run token budget
+Reliability and cost control
+Token throttle plus Retry-After handling for 429; connection errors and timeouts retry 3 times (2s, 4s).
+After 5 consecutive provider failures the run stops (stop_reason = provider_unreachable) and records how many clusters were skipped.
+A run is completed only with zero extraction failures and no early stop; otherwise partial. Failures, skips and the stop reason appear in the page, Markdown and JSON.
+When the token budget is reached the run ends as partial.
+Committed sample (examples/, live run on 2026-12-12)
 
-Run a dry-run token and cost estimate (no LLM calls). It uses `data/snapshot.json` if present, otherwise the committed `examples/snapshot_sample.json`, with the reference time pinned to the sample's newest item so the output is reproducible:
+Status partial: 73 items fetched, 68 clusters, 8 items published (5 Fundraising, 3 Talent moves; Hiring and Spotlight empty), 24 clusters judged irrelevant, 4 flagged by the verifier, 1 cluster failed extraction after the single retry, 0 skipped, 10 retries, estimated cost about $0.024 from the configured token prices (approximate). Flag counts are taken before the top-5 per-section cap, so the Markdown can list fewer flagged items than items_flagged.
 
-```powershell
-.venv\Scripts\python.exe -m scripts.dry_run_extract
-```
+Known limitations
+The verifier proves that a quote, amount or name exists in the source, not that the quote supports the claim.
+Conflicting figures across sources are not detected.
+Flagged stories are published with a badge and a ranking penalty, not withheld.
+Startups Hiring is mostly empty: none of the sources publish job postings.
+Articles from the same outlet about one event are not merged; the amount bonus counts any matching figure in the text; roundup rules also catch some normal headlines (semicolons, the word "daily").
+A single-source Company Spotlight item is dropped, not reclassified.
+Short RSS summaries limit what can be verified; some off-topic items pass the prefilter and rely on the LLM's relevance decision.
+The local throttle underestimates the provider's token accounting, so 429s still happen and are absorbed by backoff. Groq sometimes rejects its own JSON with HTTP 400; the single retry usually fixes it. Per-cluster failure reasons are not stored.
+No content-hash cache: a rerun calls the LLM again for every kept cluster. The dry-run estimate is a lower bound.
+Dedup was tuned on a small number of live duplicates from a few days of data.
+Tested on Python 3.14 only.
+Future work
 
-Generate a saved edition in `data/digest.db`, export Markdown/JSON, or start the server:
+Check evidence against the cited article only; an NLI check for paraphrased claims; cross-source conflict detection; a job-postings source; a content-hash cache; average-link clustering to limit chaining; a 48-hour merge window; CI running the offline tests.
 
-```powershell
-# Safe offline mode (MockLLM)
-.venv\Scripts\python.exe -m app.pipeline.run
-
-# Live Groq mode (requires LLM_API_KEY in .env)
-.venv\Scripts\python.exe -m app.pipeline.run --live --limit 5
-
-# Export the latest saved run to edition.md and edition.json
-.venv\Scripts\python.exe -m app.digest --out examples
-
-# Start FastAPI web UI and API (Swagger UI at /docs)
-.venv\Scripts\python.exe -m uvicorn app.api.main:app --reload
-```
-
-### API Endpoints
-
-- `GET /` : Dark-mode HTML edition with section cards, mode/model badge, `RunStats` bar, and `Needs review` badges.
-- `POST /editions/generate` : Run the pipeline with optional JSON body `{"live": false, "limit": null}` (`limit <= 0` or `null` means no limit in mock mode; `live=true` defaults to `LIVE_API_DEFAULT_LIMIT = 10` when no positive limit is given), save to SQLite, and write `data/edition.md` and `data/edition.json` (returns `400` if `live=true` without `LLM_API_KEY`).
-- `GET /editions/latest` : Latest saved edition in CMS-ready JSON (`404` if empty).
-- `GET /editions/latest.md` : Latest saved edition as `text/markdown` (`404` if empty).
-- **Aliases:** `GET /api/digest/latest`, `GET /api/runs`, and `POST /api/runs` remain available as aliases.
-
-## Mock vs Live Mode
-
-- **Mock mode (default):** Runs without an API key using `MockLLM`. Every mock edition displays a visible `"Mock data, not real extraction"` banner in HTML and Markdown and sets `"mode": "mock"` in all JSON payloads.
-- **Live mode:** Enabled via `--live` or `{"live": true}` when `LLM_API_KEY` is configured. Runs against `OpenAICompatClient` (`mode="live"`, recording the active model name).
-- **Sample files:** `examples/edition.md` and `examples/edition.json` were generated in live mode. `clusters_sample.json` and `snapshot_sample.json` come from a live ingestion run.
-
-## Environment Variables
-
-All environment variables read by `app/config.py` (matching `.env.example` exactly):
-
-| Variable | Default | Meaning |
-| --- | --- | --- |
-| `DB_PATH` | `data/digest.db` | SQLite database file path for runs and digest items. |
-| `LLM_PROVIDER` | `groq` | Provider identifier for the configured LLM service. |
-| `LLM_BASE_URL` | `https://api.groq.com/openai/v1` | OpenAI-compatible base URL for live completion calls. |
-| `LLM_MODEL` | `openai/gpt-oss-20b` | Model name used by `OpenAICompatClient`. |
-| `LLM_API_KEY` | `""` | API key required for live extraction runs. |
-| `LLM_TPM_LIMIT` | `8000` | Sliding-window tokens-per-minute throttle limit. |
-| `LLM_MAX_TOKENS_PER_RUN` | `100000` | Per-run token budget cap (`status="partial"` if hit). |
-
-## Cost Control, Reliability & Known Gaps
-
-- **Observed sizing (`DECISIONS.md`):** Prefiltering kept 54 of 69 snapshot clusters (`~61k` input / `~21.6k` output estimated tokens); a 5-cluster live smoke run used `~2,050` tokens/call (`~$0.0024` total) with zero retries.
-- **Token budget:** At about 2,050 tokens per call, a full 54-cluster live run is roughly 110k tokens, so it can reach the default `LLM_MAX_TOKENS_PER_RUN` cap and finish with `status="partial"`. This is intended behavior; raise the cap or use `--limit` as needed.
-- **Prefilter & roundup guard:** The 7-day / 100-char prefilter and substring roundup rule (`"daily"`, `";"`, etc.) intentionally trade minor headline edge cases to reduce LLM spend and block roundup chaining. See [DECISIONS.md](DECISIONS.md) for the full architectural log.
-- **Startups Hiring:** Current RSS/blog feeds do not include job postings, so this section is expected to be mostly empty and renders `"No qualifying items this edition."`
-
-## Known limitations
-
-- **Same-outlet deduplication:** Articles from the same outlet about the same event are not merged by text similarity (only identical normalized URLs merge).
-- **Amount bonus scope:** The deduplication amount bonus counts any matching money figure appearing in the article text.
-- **Grounding checks presence, not support.** Verification confirms that the evidence quote, amount, names, investors and URLs appear in the source text. It does not confirm that the quote actually supports the claim (a real sentence about a different round would pass).
-- **No cross-source conflict handling.** If two sources report different amounts for one event, they are not reconciled or flagged as a conflict.
-- **Flagged stories are shown, not withheld.** They carry a `Needs review` badge and a ranking penalty.
-- **Token estimates are a lower bound.** The dry run predicts about 83k tokens for the 54 kept clusters; the observed live average was about 2,050 tokens per call.
-- **Short RSS summaries** limit what the verifier can check for some funding stories.
-- **Off-topic items can survive the prefilter.** Relevance is decided by the LLM, so some calls are spent on non-startup stories.
-- **Re-running the pipeline calls the LLM again** for clusters it has already processed; there is no content-hash cache yet.
-
-## Future work
-
-- Check evidence against the article at the cited URL, not the whole cluster text.
-- Require amounts and investors to appear inside the evidence quote, with an investment-relation cue.
-- Detect conflicting values across sources and keep both.
-- Optional NLI check on flagged items.
-- A job-postings source for Startups Hiring.
-- Content-hash cache to skip unchanged clusters.
+See DECISIONS.md for the full decision log and the live-data evidence behind each choice.
