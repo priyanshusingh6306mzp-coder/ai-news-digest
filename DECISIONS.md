@@ -88,12 +88,4 @@ Running log of what was built and why. Each entry feeds the README and the demo.
 - Flag counts in the stats are taken before the top-5 per-section cap.
 - Per-cluster failure reasons are not stored.
 
-## Review-call questions to be ready for
-- Why does the verifier only flag and never edit values? What does it miss?
-- How did you choose the threshold and the bonuses, and what did live data change?
-- Why did the entity bonus fail, and why was the amount bonus kept?
-- What is chaining, and how did the roundup and same-outlet rules address live examples?
-- Why is a run `completed` only with zero extraction failures?
-- What happens on a 429, at the token budget, or when the provider is unreachable?
-- Why show flagged items with a badge instead of withholding them?
-- What would you improve with more time?
+
